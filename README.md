@@ -74,6 +74,46 @@ To run the Expo dev server outside Docker, set `EXPO_PUBLIC_FIREBASE_AUTH_EMULAT
 
 [`selenium-java/`](selenium-java/) and [`cypress-js/`](cypress-js/) run against the same stack (base + dev override + a test override) with the emulator; see their READMEs.
 
+## Cite us
+
+### E2E benchmark
+
+If you use this benchmark, please cite it as below (the same metadata is in [`CITATION.cff`](CITATION.cff)):
+
+> Augusto, C., et al. (TODO: year). *TODO: article title*. TODO: journal, TODO: volume(TODO: issue), TODO: pages. https://doi.org/TODO
+
+```bibtex
+@article{TODO_AugustoE2EBenchmark,
+  author  = {Augusto, Cristian and TODO},
+  title   = {TODO},
+  journal = {TODO},
+  year    = {TODO},
+  volume  = {TODO},
+  number  = {TODO},
+  pages   = {TODO},
+  doi     = {TODO}
+}
+```
+
+> TODO: placeholder until the article is published; replace every `TODO` field (authors, title, venue, year, DOI).
+
+### System under test (ClimaNuvem)
+
+The SUT is cited as defined in [`sut/CITATION.cff`](sut/CITATION.cff):
+
+> Uria Navarro, F., Augusto, C., Gallego Becerra, M. Á., & Pérez Vellarino, T. (2026). *ClimaNuvem* (version 1.0.0) [Computer software]. https://github.com/uo289165/epi-climanuvem
+
+```bibtex
+@software{UriaNavarro2026ClimaNuvem,
+  author  = {Uria Navarro, Fernando and Augusto, Cristian and Gallego Becerra, Miguel Ángel and Pérez Vellarino, Tomás},
+  title   = {{ClimaNuvem}},
+  version = {1.0.0},
+  year    = {2026},
+  url     = {https://github.com/uo289165/epi-climanuvem},
+  license = {MIT}
+}
+```
+
 ---
 
 <p align="center">
