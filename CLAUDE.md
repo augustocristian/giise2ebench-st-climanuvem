@@ -31,7 +31,7 @@ Mobile app that analyzes cloud photos and generates a short-term local forecast.
 
 - **Frontend**: Expo/React Native (Expo Router), Firebase Auth (email/Google/guest), camera/gallery, location, FCM push.
 - **Backend**: FastAPI, PostgreSQL, Firebase Admin (token verification), async in-process job queue/worker, Ollama client.
-- **Formal user requirements**: [`docs/userrequirements_en.txt`](docs/userrequirements_en.txt) / `_es.txt` — reference for benchmark E2E scenarios.
+- **Formal user requirements**: [`docs/userrequirements_en.md`](docs/userrequirements_en.md) / `_es.md` — reference for benchmark E2E scenarios.
 - **E2E system tests**: separate repo, [augustocristian/retorch-st-climanuvem](https://github.com/augustocristian/retorch-st-climanuvem) (RETORCH), not here.
 
 ### Main user flow
@@ -49,7 +49,7 @@ Layered: `presentation/` (routes, `test_routes.py` only when `TEST_MODE=true`, F
 
 #### REST API (`/api/v1`)
 
-Plural resource `analyses`, camelCase JSON, integer ids, errors as `application/problem+json` with a machine-code `detail`. `POST /analyses` (multipart; 202 + `Location`), `GET /analyses` (`page`/`size`, `X-Total-Count`), `GET /analyses/{id}`, `GET /analyses/{id}/image` (authenticated JPEG; there is no public `/uploads`), `PATCH /analyses/{id}` (`{"status":"cancelled"}`; 409 if not `analyzing`), `DELETE /analyses/{id}` and `DELETE /analyses` (204), plus `GET /ping`, `GET /` and (test mode) `GET /test`. Missing credentials → 401. 405 responses carry a full `Allow` header. Contract tests live in `selenium-java` (`TestApi*`) and `cypress-js` (`cypress/e2e/api`).
+Plural resource `analyses`, camelCase JSON, integer ids, errors as `application/problem+json` with a machine-code `detail`. `POST /analyses` (multipart; 202 + `Location`), `GET /analyses` (`page`/`size`, `X-Total-Count`), `GET /analyses/{id}`, `GET /analyses/{id}/image` (authenticated JPEG; there is no public `/uploads`), `PATCH /analyses/{id}` (`{"status":"cancelled"}`; 409 if not `analyzing`), `DELETE /analyses/{id}` and `DELETE /analyses` (204), plus `GET /ping`, `GET /` and (test mode) `GET /test`. Missing credentials → 401. 405 responses carry a full `Allow` header. Contract tests live in `testselenium-java` (`TestApi*`) and `testcypress-js` (`cypress/e2e/api`).
 
 Tests in `sut/backend/tests/` (pytest, one file per module). Managed with [Poetry](https://python-poetry.org/) (`pyproject.toml` + `poetry.lock`); run `poetry run pytest` from `sut/backend/`; config under `[tool.pytest.ini_options]`; coverage → `coverage.xml` (SonarCloud).
 
@@ -98,8 +98,8 @@ Pipeline order: unit/integration tests → SonarCloud (the gate) → Docker imag
 3. **`frontend-tests`** — Node 22, restores `google-services.json` if present, `npm ci`, `npm run lint`, `npm test`.
 4. **`sonarcloud`** — needs 2+3. Regenerates coverage, runs `SonarSource/sonarqube-scan-action` (`projectBaseDir: sut`), skipped for `dependabot[bot]`; scan step skipped with a `::warning` when `SONAR_TOKEN` is empty.
 5. **`docker-images`** — gated only by `sonarcloud` (4). Matrix builds `sut/backend`, `sut/frontend` (test-mode build args) and `sut/firebase-emulator` with Buildx + GHA cache; uploads `docker save` tarballs (`image-*`).
-6. **`e2e-selenium-java`** — needs 5. Loads the tarballs, starts the layered stack via `selenium-java/scripts/sut-compose.sh up --no-build` (prod `sut/backend/docker-compose.yml` + `docker-compose.dev.override.yml` + `selenium-java/docker-compose.test.override.yml`), seeds Firebase-emulator accounts (`seed-firebase-emulator.sh`), `mvn test -DCI=true -DtestFailureIgnore=false`, archives surefire reports. No Firebase secrets needed.
-7. **`e2e-cypress-javascript`** — needs 5. Same layered stack as step 6; seeds emulator accounts into `cypress-js/cypress/fixtures/accounts.local.csv`, `npm ci` + `npx cypress install`, `npm run lint`, `npm test` (API + system specs), uploads screenshots/videos.
+6. **`e2e-selenium-java`** — needs 5. Loads the tarballs, starts the layered stack via `testselenium-java/scripts/sut-compose.sh up --no-build` (prod `sut/backend/docker-compose.yml` + `docker-compose.dev.override.yml` + `testselenium-java/docker-compose.test.override.yml`), seeds Firebase-emulator accounts (`seed-firebase-emulator.sh`), `mvn test -DCI=true -DtestFailureIgnore=false`, archives surefire reports. No Firebase secrets needed.
+7. **`e2e-cypress-javascript`** — needs 5. Same layered stack as step 6; seeds emulator accounts into `testcypress-js/cypress/fixtures/accounts.local.csv`, `npm ci` + `npx cypress install`, `npm run lint`, `npm test` (API + system specs), uploads screenshots/videos.
 7b. **`e2e-playwright-csharp`, `e2e-puppeteer-python`** — needs 5; **placeholders** (checkout + TODO echo); their suites live on separate branches.
 8. **`publish-images`** — needs 6+7, only on push to `main`/tags. Loads the tarballs and pushes `ghcr.io/<repo>/{backend,frontend,firebase-emulator}:<ref>` and `:<sha>`.
 9. **`deploy-docs`** — only on push to `main`/tag. Sphinx → GitHub Pages.
@@ -109,14 +109,14 @@ Secrets: `SONAR_TOKEN`; `GOOGLE_SERVICES_JSON_BASE64` (optional for frontend-tes
 
 ## Dependabot
 
-[`.github/dependabot.yml`](.github/dependabot.yml): `pip` (`/sut/backend`), `npm` (`/sut/frontend`), `docker` (one entry each for backend/frontend `Dockerfile`), `github-actions` (`/`), plus one block per E2E test suite: `maven` (`/selenium-java`), `npm` (`/cypress-js`), `nuget` + `dotnet-sdk` (`/playwright-csharp`), `pip` (`/puppeteer-python`) and `npm` (`/puppeteer-python/bridge`). Weekly.
+[`.github/dependabot.yml`](.github/dependabot.yml): `pip` (`/sut/backend`), `npm` (`/sut/frontend`), `docker` (one entry each for backend/frontend `Dockerfile`), `github-actions` (`/`), plus one block per E2E test suite: `maven` (`/testselenium-java`), `npm` (`/testcypress-js`), `nuget` + `dotnet-sdk` (`/testplaywright-csharp`), `pip` (`/testpuppeteer-python`) and `npm` (`/testpuppeteer-python/bridge`). Weekly.
 
 `groups` is used **only for genuine version-lockstep siblings** (bumping one alone breaks the build) — not to bucket by theme. One PR per package otherwise:
 
 - **`pip`**: `fastapi-pydantic`, `firebase-google-cloud`, `sqlalchemy` (+alembic), `http-stack` (httpx/httpcore/h2/hpack/hyperframe/anyio). `pytest*` (Poetry `test` group) and `sphinx*` (`docs` group) ungrouped, own PRs each.
 - **`npm`**: `expo-sdk` (expo, `expo-*`, `@expo/*`, react, react-dom, react-native, `react-native-*`, `@types/react`, jest, jest-expo — `expo install` bumps these as one unit), `react-navigation` (`@react-navigation/*`), `testing` (`@types/jest`), `linting` (eslint, `eslint-*`, `@typescript-eslint/*`, typescript).
 - **`github-actions`**: ungrouped, no cross-action version constraints.
-- **Test suites**: `cypress-js` `linting` (eslint, `@eslint/js`, `eslint-*`, globals), `playwright-csharp` `nunit` (NUnit, NUnit3TestAdapter, NUnit.Analyzers), `puppeteer-python` `pytest` (pytest + pytest-asyncio). `selenium-java` needs no group (Maven bumps the shared `<properties>` entries, so siblings already move together). `dotnet-sdk` (`global.json`) ignores `semver-major`: moving to a new .NET major is a manual decision together with `<TargetFramework>`.
+- **Test suites**: `testcypress-js` `linting` (eslint, `@eslint/js`, `eslint-*`, globals), `testplaywright-csharp` `nunit` (NUnit, NUnit3TestAdapter, NUnit.Analyzers), `testpuppeteer-python` `pytest` (pytest + pytest-asyncio). `testselenium-java` needs no group (Maven bumps the shared `<properties>` entries, so siblings already move together). `dotnet-sdk` (`global.json`) ignores `semver-major`: moving to a new .NET major is a manual decision together with `<TargetFramework>`.
 - **`docker`**: ungrouped, one `FROM` each.
 
 **Ignore rules and why:**
@@ -137,11 +137,11 @@ When bumping by hand, respect the same lockstep sets (e.g. don't bump one `expo-
 | `docker` (backend) | `backend`, `docker`, `sut` |
 | `docker` (frontend) | `frontend`, `docker`, `sut` |
 | `github-actions` | `actions` |
-| `maven` (`/selenium-java`) | `e2e`, `selenium`, `java` |
-| `npm` (`/cypress-js`) | `e2e`, `cypress`, `javascript` |
-| `nuget` + `dotnet-sdk` (`/playwright-csharp`) | `e2e`, `playwright`, `csharp` |
-| `pip` (`/puppeteer-python`) | `e2e`, `puppeteer`, `python` |
-| `npm` (`/puppeteer-python/bridge`) | `e2e`, `puppeteer`, `javascript` |
+| `maven` (`/testselenium-java`) | `e2e`, `selenium`, `java` |
+| `npm` (`/testcypress-js`) | `e2e`, `cypress`, `javascript` |
+| `nuget` + `dotnet-sdk` (`/testplaywright-csharp`) | `e2e`, `playwright`, `csharp` |
+| `pip` (`/testpuppeteer-python`) | `e2e`, `puppeteer`, `python` |
+| `npm` (`/testpuppeteer-python/bridge`) | `e2e`, `puppeteer`, `javascript` |
 
 `rebase-strategy: "disabled"` everywhere — stops auto-rebase from re-triggering CI (incl. `sonarcloud`) on every `main` push while a PR waits for review. `ci-cd.yml`'s `sonarcloud` job also guards `if: github.actor != 'dependabot[bot]'`, so individual Dependabot PRs skip it entirely — but that guard is keyed on the triggering actor, so a manually-combined "Combined dependency updates" branch (pushed by a human) still runs it.
 
@@ -152,5 +152,5 @@ When bumping by hand, respect the same lockstep sets (e.g. don't bump one `expo-
 - **`.gitignore`**: root covers IDE/OS cruft only; `sut/backend/.gitignore` / `sut/frontend/.gitignore` remain source of truth for stack-specific ignores — don't duplicate.
 - **Secrets**: never commit `.env`, `firebase_key.json`, `google-services.json`, keystores (already gitignored).
 - **Don't restructure `sut/`** casually — vendored from upstream.
-- **Formal requirements** in `docs/*.txt` are the reference for benchmark E2E scenario coverage.
+- **Formal requirements** in `docs/*.md` are the reference for benchmark E2E scenario coverage.
 - **CI/Dependabot paths** hardcode `sut/backend`/`sut/frontend` — re-check both files if `sut/` is ever restructured or re-vendored.

@@ -72,7 +72,7 @@ To run the Expo dev server outside Docker, set `EXPO_PUBLIC_FIREBASE_AUTH_EMULAT
 
 ### System tests
 
-[`selenium-java/`](selenium-java/) and [`cypress-js/`](cypress-js/) run against the same stack (base + dev override + a test override) with the emulator; see their READMEs.
+[`testselenium-java/`](testselenium-java/) and [`testcypress-js/`](testcypress-js/) run against the same stack (base + dev override + a test override) with the emulator; see their READMEs.
 
 ## Cite us
 

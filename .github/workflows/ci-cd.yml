@@ -444,7 +444,7 @@ jobs:
           for image in "$RUNNER_TEMP"/images/*.tar; do docker load --input "$image"; done
 
       - name: Start the SUT (prod compose + dev override + test override)
-        working-directory: selenium-java
+        working-directory: testselenium-java
         run: bash ./scripts/sut-compose.sh up --detach --no-build db firebase-emulator backend frontend
 
       - name: Wait for backend, frontend and Firebase emulator
@@ -455,12 +455,12 @@ jobs:
               sleep 5
             done
             echo "::error::$service did not become ready"
-            bash selenium-java/scripts/sut-compose.sh logs
+            bash testselenium-java/scripts/sut-compose.sh logs
             exit 1
           done
 
       - name: Seed Firebase emulator accounts
-        run: bash selenium-java/scripts/seed-firebase-emulator.sh
+        run: bash testselenium-java/scripts/seed-firebase-emulator.sh
 
       - name: Set up Java
         uses: actions/setup-java@v6
@@ -468,31 +468,31 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: maven
-          cache-dependency-path: selenium-java/pom.xml
+          cache-dependency-path: testselenium-java/pom.xml
 
       - name: Run tests
-        working-directory: selenium-java
+        working-directory: testselenium-java
         run: mvn --batch-mode test -DCI=true -DtestFailureIgnore=false
 
       - name: Publish test summary
         if: always()
-        run: python3 .github/scripts/junit-summary.py "Selenium (Java) test results" "selenium-java/target/local/surefire-reports/TEST-*.xml" >> "$GITHUB_STEP_SUMMARY"
+        run: python3 .github/scripts/junit-summary.py "Selenium (Java) test results" "testselenium-java/target/local/surefire-reports/TEST-*.xml" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Show container logs on failure
         if: failure()
-        run: bash selenium-java/scripts/sut-compose.sh logs
+        run: bash testselenium-java/scripts/sut-compose.sh logs
 
       - name: Archive test reports
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: selenium-java-reports
-          path: selenium-java/target/local/surefire-reports
+          path: testselenium-java/target/local/surefire-reports
           if-no-files-found: ignore
 
       - name: Tear down
         if: always()
-        run: bash selenium-java/scripts/sut-compose.sh down --volumes
+        run: bash testselenium-java/scripts/sut-compose.sh down --volumes
 
   # Placeholders: no-op stages for the remaining tool/language combinations.
 
@@ -523,7 +523,7 @@ jobs:
           for image in "$RUNNER_TEMP"/images/*.tar; do docker load --input "$image"; done
 
       - name: Start the SUT (prod compose + dev override + test override)
-        run: bash selenium-java/scripts/sut-compose.sh up --detach --no-build db firebase-emulator backend frontend
+        run: bash testselenium-java/scripts/sut-compose.sh up --detach --no-build db firebase-emulator backend frontend
 
       - name: Wait for backend, frontend and Firebase emulator
         run: |
@@ -533,49 +533,49 @@ jobs:
               sleep 5
             done
             echo "::error::$service did not become ready"
-            bash selenium-java/scripts/sut-compose.sh logs
+            bash testselenium-java/scripts/sut-compose.sh logs
             exit 1
           done
 
       - name: Seed Firebase emulator accounts
-        run: ACCOUNTS_FILE="$PWD/playwright-csharp/Resources/accounts.local.csv" bash selenium-java/scripts/seed-firebase-emulator.sh
+        run: ACCOUNTS_FILE="$PWD/testplaywright-csharp/Resources/accounts.local.csv" bash testselenium-java/scripts/seed-firebase-emulator.sh
 
       - name: Set up .NET
         uses: actions/setup-dotnet@v6
         with:
-          global-json-file: playwright-csharp/global.json
+          global-json-file: testplaywright-csharp/global.json
 
       - name: Build
-        working-directory: playwright-csharp
+        working-directory: testplaywright-csharp
         run: dotnet build --configuration Release
 
       - name: Install Playwright browsers
-        working-directory: playwright-csharp
+        working-directory: testplaywright-csharp
         run: pwsh bin/Release/net10.0/playwright.ps1 install --with-deps chromium
 
       - name: Run Playwright tests (API + system)
-        working-directory: playwright-csharp
+        working-directory: testplaywright-csharp
         run: dotnet test --configuration Release --no-build --logger "trx;LogFileName=results.trx"
 
       - name: Publish test summary
         if: always()
-        run: python3 .github/scripts/junit-summary.py "Playwright (C#) test results" "playwright-csharp/TestResults/*.trx" >> "$GITHUB_STEP_SUMMARY"
+        run: python3 .github/scripts/junit-summary.py "Playwright (C#) test results" "testplaywright-csharp/TestResults/*.trx" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Show container logs on failure
         if: failure()
-        run: bash selenium-java/scripts/sut-compose.sh logs
+        run: bash testselenium-java/scripts/sut-compose.sh logs
 
       - name: Archive test results
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: playwright-results
-          path: playwright-csharp/TestResults
+          path: testplaywright-csharp/TestResults
           if-no-files-found: ignore
 
       - name: Tear down
         if: always()
-        run: bash selenium-java/scripts/sut-compose.sh down --volumes
+        run: bash testselenium-java/scripts/sut-compose.sh down --volumes
 
   e2e-cypress-javascript:
     name: "E2E: Cypress (JavaScript)"
@@ -603,7 +603,7 @@ jobs:
           for image in "$RUNNER_TEMP"/images/*.tar; do docker load --input "$image"; done
 
       - name: Start the SUT (prod compose + dev override + test override)
-        run: bash selenium-java/scripts/sut-compose.sh up --detach --no-build db firebase-emulator backend frontend
+        run: bash testselenium-java/scripts/sut-compose.sh up --detach --no-build db firebase-emulator backend frontend
 
       - name: Wait for backend, frontend and Firebase emulator
         run: |
@@ -613,41 +613,41 @@ jobs:
               sleep 5
             done
             echo "::error::$service did not become ready"
-            bash selenium-java/scripts/sut-compose.sh logs
+            bash testselenium-java/scripts/sut-compose.sh logs
             exit 1
           done
 
       - name: Seed Firebase emulator accounts
-        run: ACCOUNTS_FILE="$PWD/cypress-js/cypress/fixtures/accounts.local.csv" bash selenium-java/scripts/seed-firebase-emulator.sh
+        run: ACCOUNTS_FILE="$PWD/testcypress-js/cypress/fixtures/accounts.local.csv" bash testselenium-java/scripts/seed-firebase-emulator.sh
 
       - name: Set up Node
         uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: cypress-js/package-lock.json
+          cache-dependency-path: testcypress-js/package-lock.json
 
       - name: Install dependencies
-        working-directory: cypress-js
+        working-directory: testcypress-js
         run: |
           npm ci
           npx cypress install
 
       - name: Lint
-        working-directory: cypress-js
+        working-directory: testcypress-js
         run: npm run lint
 
       - name: Run Cypress (API + system)
-        working-directory: cypress-js
+        working-directory: testcypress-js
         run: npx cypress run --reporter junit --reporter-options "mochaFile=cypress/results/results-[hash].xml"
 
       - name: Publish test summary
         if: always()
-        run: python3 .github/scripts/junit-summary.py "Cypress (JavaScript) test results" "cypress-js/cypress/results/*.xml" >> "$GITHUB_STEP_SUMMARY"
+        run: python3 .github/scripts/junit-summary.py "Cypress (JavaScript) test results" "testcypress-js/cypress/results/*.xml" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Show container logs on failure
         if: failure()
-        run: bash selenium-java/scripts/sut-compose.sh logs
+        run: bash testselenium-java/scripts/sut-compose.sh logs
 
       - name: Archive Cypress screenshots and videos
         if: always()
@@ -655,14 +655,14 @@ jobs:
         with:
           name: cypress-results
           path: |
-            cypress-js/cypress/results
-            cypress-js/cypress/screenshots
-            cypress-js/cypress/videos
+            testcypress-js/cypress/results
+            testcypress-js/cypress/screenshots
+            testcypress-js/cypress/videos
           if-no-files-found: ignore
 
       - name: Tear down
         if: always()
-        run: bash selenium-java/scripts/sut-compose.sh down --volumes
+        run: bash testselenium-java/scripts/sut-compose.sh down --volumes
 
   e2e-puppeteer-python:
     name: "E2E: Puppeteer (Python)"
@@ -691,7 +691,7 @@ jobs:
           for image in "$RUNNER_TEMP"/images/*.tar; do docker load --input "$image"; done
 
       - name: Start the SUT (prod compose + dev override + test override)
-        run: bash selenium-java/scripts/sut-compose.sh up --detach --no-build db firebase-emulator backend frontend
+        run: bash testselenium-java/scripts/sut-compose.sh up --detach --no-build db firebase-emulator backend frontend
 
       - name: Wait for backend, frontend and Firebase emulator
         run: |
@@ -701,46 +701,46 @@ jobs:
               sleep 5
             done
             echo "::error::$service did not become ready"
-            bash selenium-java/scripts/sut-compose.sh logs
+            bash testselenium-java/scripts/sut-compose.sh logs
             exit 1
           done
 
       - name: Seed Firebase emulator accounts
-        run: ACCOUNTS_FILE="$PWD/puppeteer-python/tests/resources/accounts.local.csv" bash selenium-java/scripts/seed-firebase-emulator.sh
+        run: ACCOUNTS_FILE="$PWD/testpuppeteer-python/tests/resources/accounts.local.csv" bash testselenium-java/scripts/seed-firebase-emulator.sh
 
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: puppeteer-python/pyproject.toml
+          cache-dependency-path: testpuppeteer-python/pyproject.toml
 
       - name: Set up Node
         uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: puppeteer-python/bridge/package-lock.json
+          cache-dependency-path: testpuppeteer-python/bridge/package-lock.json
 
       - name: Install the test suite
-        working-directory: puppeteer-python
+        working-directory: testpuppeteer-python
         run: pip install .
 
       - name: Install the Puppeteer bridge (the preinstalled Chrome is used, no browser download)
-        working-directory: puppeteer-python/bridge
+        working-directory: testpuppeteer-python/bridge
         run: PUPPETEER_SKIP_DOWNLOAD=true npm ci
 
       - name: Run Puppeteer tests (bridge + API + system)
-        working-directory: puppeteer-python
+        working-directory: testpuppeteer-python
         run: python -m pytest tests --junitxml=results/junit.xml
 
       - name: Publish test summary
         if: always()
-        run: python3 .github/scripts/junit-summary.py "Puppeteer (Python) test results" "puppeteer-python/results/*.xml" >> "$GITHUB_STEP_SUMMARY"
+        run: python3 .github/scripts/junit-summary.py "Puppeteer (Python) test results" "testpuppeteer-python/results/*.xml" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Show container logs on failure
         if: failure()
-        run: bash selenium-java/scripts/sut-compose.sh logs
+        run: bash testselenium-java/scripts/sut-compose.sh logs
 
       - name: Archive test results, failure screenshots and logs
         if: always()
@@ -748,14 +748,14 @@ jobs:
         with:
           name: puppeteer-results
           path: |
-            puppeteer-python/results
-            puppeteer-python/reports
-            puppeteer-python/logs
+            testpuppeteer-python/results
+            testpuppeteer-python/reports
+            testpuppeteer-python/logs
           if-no-files-found: ignore
 
       - name: Tear down
         if: always()
-        run: bash selenium-java/scripts/sut-compose.sh down --volumes
+        run: bash testselenium-java/scripts/sut-compose.sh down --volumes
 
   publish-images:
     name: Publish Docker images

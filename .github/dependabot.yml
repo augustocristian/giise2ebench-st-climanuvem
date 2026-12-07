@@ -1,8 +1,8 @@
 # Dependabot configuration for giise2ebench-st-climanuvem.
 #
 # sut/ hosts two independently-versioned apps (FastAPI backend, Expo frontend) plus their
-# Dockerfiles; the four E2E test suites (selenium-java, cypress-js, playwright-csharp,
-# puppeteer-python) each have their own manifest; and this repo's own GitHub Actions
+# Dockerfiles; the four E2E test suites (testselenium-java, testcypress-js, testplaywright-csharp,
+# testpuppeteer-python) each have their own manifest; and this repo's own GitHub Actions
 # workflows live at the root.
 #
 # `groups` is used ONLY where packages are genuine version-lockstep siblings — bumping one
@@ -211,7 +211,7 @@ updates:
   # property, so packages sharing one (junit-jupiter-*, retorch-*, surefire + surefire-report)
   # already move together without needing a group.
   - package-ecosystem: "maven"
-    directory: "/selenium-java"
+    directory: "/testselenium-java"
     schedule:
       interval: "weekly"
     rebase-strategy: "disabled"
@@ -226,7 +226,7 @@ updates:
 
   # Cypress + JavaScript (npm).
   - package-ecosystem: "npm"
-    directory: "/cypress-js"
+    directory: "/testcypress-js"
     schedule:
       interval: "weekly"
     rebase-strategy: "disabled"
@@ -251,7 +251,7 @@ updates:
 
   # Playwright + C# (NuGet).
   - package-ecosystem: "nuget"
-    directory: "/playwright-csharp"
+    directory: "/testplaywright-csharp"
     schedule:
       interval: "weekly"
     rebase-strategy: "disabled"
@@ -272,10 +272,10 @@ updates:
           - "NUnit3TestAdapter"
           - "NUnit.Analyzers"
 
-  # .NET SDK pinned in playwright-csharp/global.json (the project targets the current LTS;
+  # .NET SDK pinned in testplaywright-csharp/global.json (the project targets the current LTS;
   # a new major is an STS/preview jump to decide by hand, together with <TargetFramework>).
   - package-ecosystem: "dotnet-sdk"
-    directory: "/playwright-csharp"
+    directory: "/testplaywright-csharp"
     schedule:
       interval: "weekly"
     rebase-strategy: "disabled"
@@ -293,7 +293,7 @@ updates:
 
   # Puppeteer + Python: pytest suite (Poetry).
   - package-ecosystem: "pip"
-    directory: "/puppeteer-python"
+    directory: "/testpuppeteer-python"
     schedule:
       interval: "weekly"
     rebase-strategy: "disabled"
@@ -315,7 +315,7 @@ updates:
 
   # Puppeteer + Python: the Node bridge that runs the real Puppeteer (single dependency).
   - package-ecosystem: "npm"
-    directory: "/puppeteer-python/bridge"
+    directory: "/testpuppeteer-python/bridge"
     schedule:
       interval: "weekly"
     rebase-strategy: "disabled"
