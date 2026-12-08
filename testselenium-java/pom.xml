@@ -27,6 +27,8 @@
 
 		<selenium-java.version>4.54.0</selenium-java.version>
 
+		<selema.version>4.3.0</selema.version>
+
 		<retorch-tool.version>1.2.0</retorch-tool.version>
 
 		<testFailureIgnore>true</testFailureIgnore>
@@ -62,6 +64,12 @@
 			<groupId>org.seleniumhq.selenium</groupId>
 			<artifactId>selenium-java</artifactId>
 			<version>${selenium-java.version}</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>io.github.javiertuya</groupId>
+			<artifactId>selema</artifactId>
+			<version>${selema.version}</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>

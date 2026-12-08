@@ -5,12 +5,15 @@ import epigijon.climanuvem.e2e.functional.pages.LoginPage;
 import epigijon.climanuvem.e2e.functional.pages.WelcomePage;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import org.junit.jupiter.api.AfterEach;
+import giis.selema.framework.junit5.LifecycleJunit5;
+import giis.selema.manager.SeleManager;
+import giis.selema.manager.SelemaConfig;
+import giis.selema.services.browser.DynamicGridBrowserService;
+import giis.selema.services.impl.WatermarkService;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.chrome.ChromeOptions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -21,6 +24,7 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
 import java.util.stream.Stream;
@@ -28,7 +32,7 @@ import java.util.stream.Stream;
 /**
  * Base class for the ClimaNuvem browser system tests.
  * <p>
- * Manages the Chrome WebDriver lifecycle: a fresh session is created before
+ * Selema manages the Chrome WebDriver lifecycle: a fresh session is created before
  * each test and closed afterward, preventing any state leakage between tests.
  * <p>
  * Entry points for test methods:
@@ -44,9 +48,15 @@ import java.util.stream.Stream;
  * properties, matching environment variables, or {@code test.properties}.
  */
 @SuppressWarnings("java:S5786") // must be public — subclasses live in a different package
+@ExtendWith(LifecycleJunit5.class)
 public class BaseLoggedClass {
 
     protected static final Logger log = LoggerFactory.getLogger(BaseLoggedClass.class);
+
+    private static final SeleManager seleManager = new SeleManager(new SelemaConfig()
+            .setReportSubdir("target/containerlogs/"
+                    + (System.getProperty("TJOB_NAME") == null ? "" : System.getProperty("TJOB_NAME")))
+            .setName(System.getProperty("TJOB_NAME") == null ? "locallogs" : System.getProperty("TJOB_NAME")));
 
     protected static String frontendUrl;
     protected static String accountsFile;
@@ -77,25 +87,25 @@ public class BaseLoggedClass {
         log.info("System-test accounts file: {}", accountsFile);
     }
 
-    @BeforeEach
-    void setUpTest() {
-        ChromeOptions options = new ChromeOptions();
-        options.addArguments("--incognito", "--disable-blink-features=AutomationControlled");
+    @BeforeAll
+    static void setUpBrowser() {
+        List<String> args = new ArrayList<>(List.of("--incognito", "--disable-blink-features=AutomationControlled"));
         if (isHeadless()) {
-            options.addArguments("--headless=new", "--no-sandbox", "--disable-dev-shm-usage");
+            args.addAll(List.of("--headless=new", "--no-sandbox", "--disable-dev-shm-usage"));
         }
-
-        driver = new ChromeDriver(options);
-        driver.manage().window().maximize();
-        log.info("Browser started");
+        seleManager.setBrowser("chrome").setArguments(args.toArray(new String[0]));
+        if (System.getenv("SELENOID_PRESENT") != null) {
+            seleManager.setDriverUrl("http://selenium-hub:4444/wd/hub")
+                    .add(new DynamicGridBrowserService().setVideo())
+                    .add(new WatermarkService().setDelayOnFailure(3));
+        }
     }
 
-    @AfterEach
-    void tearDownTest() {
-        if (driver != null) {
-            driver.quit();
-            log.info("Browser closed");
-        }
+    @BeforeEach
+    void setUpTest() {
+        driver = seleManager.getDriver();
+        driver.manage().window().maximize();
+        log.info("Browser started");
     }
 
     /**
@@ -212,7 +222,7 @@ public class BaseLoggedClass {
         return response;
     }
 
-    private boolean isHeadless() {
+    private static boolean isHeadless() {
         return "true".equalsIgnoreCase(System.getProperty("CI"))
                 || "true".equalsIgnoreCase(System.getenv("CI"));
     }
