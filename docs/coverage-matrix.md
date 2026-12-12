@@ -7,7 +7,7 @@ Requirements: **RQ1.1** Log in with e-mail and password, **RQ1.2** Continue as g
 | Case | Title | RQ1.1 | RQ1.2 | RQ2 | RQ3.1 | RQ3.2 | RQ3.3 | RQ3.4 |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | TestLoginSystem | UI: guest, Google and e-mail login, invalid credentials (4) | ● | ● |  |  |  |  |  |
-| TestRegisterSystem | UI: registration and its validation (3) |  |  | ● |  |  |  |  |
+| TestRegisterSystem | UI: registration, username length cap and password policy (5) |  |  | ● |  |  |  |  |
 | TestApiAuth | API: authentication required on every endpoint (7) | ● |  |  |  |  |  |  |
 | TestApiAnalysis | API: upload of an analysis (6) |  |  |  | ● |  |  |  |
 | TestApiImageAnalysisSystem | API: JPG upload rules, explainability and results (8) |  |  |  | ● |  | ● |  |
