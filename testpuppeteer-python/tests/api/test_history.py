@@ -21,14 +21,22 @@ def test_history_initially_empty(api: ApiClient) -> None:
     assert response.json() == []
 
 
-def test_history_entry_has_required_fields(api: ApiClient) -> None:
+def test_history_lists_uploaded_analysis(api: ApiClient) -> None:
     analysis_id = api.create_analysis("Oviedo, Spain")
 
-    history = api.list_analyses()
+    assert analysis_id in [entry["id"] for entry in api.list_analyses()]
 
-    assert analysis_id in [entry["id"] for entry in history]
-    assert ENTRY_FIELDS <= history[0].keys()
-    assert RESULT_FIELDS <= history[0]["results"].keys()
+
+def test_history_entry_has_required_fields(api: ApiClient) -> None:
+    api.create_analysis("Oviedo, Spain")
+
+    assert ENTRY_FIELDS <= api.list_analyses()[0].keys()
+
+
+def test_history_results_block_has_required_fields(api: ApiClient) -> None:
+    api.create_analysis("Oviedo, Spain")
+
+    assert RESULT_FIELDS <= api.list_analyses()[0]["results"].keys()
 
 
 def test_get_single_returns_analysis(api: ApiClient) -> None:
@@ -61,6 +69,6 @@ def test_pagination_returns_newest_first_and_total_count(api: ApiClient) -> None
     assert [entry["id"] for entry in page1.json()] == [first], "Second page holds the remainder"
 
 
-@pytest.mark.parametrize("query", ["?size=0", "?size=101", "?page=-1"])
-def test_out_of_range_pagination_returns_422(api: ApiClient, query: str) -> None:
-    assert api.get(api.analyses_url(query)).status_code == 422
+def test_out_of_range_pagination_returns_422(api: ApiClient) -> None:
+    for query in ("?size=0", "?size=101", "?page=-1"):
+        assert api.get(api.analyses_url(query)).status_code == 422, query

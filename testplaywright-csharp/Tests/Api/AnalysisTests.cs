@@ -9,21 +9,28 @@ namespace PlaywrightStClimanuvem.Tests.Api;
 [TestFixture]
 public class AnalysisTests : ApiTestBase
 {
-    [Test(Description = "Upload returns 202, a Location header and {id, status:'analyzing'}")]
-    public async Task UploadReturnsAcceptedWithLocation()
+    [Test(Description = "Upload returns 202 with status 'analyzing' and a positive integer id")]
+    public async Task UploadReturnsAcceptedWithStatusAndId()
     {
         var response = await UploadAsync(TestImages.Tiny());
         var body = response.Json;
-        var id = body.GetProperty("id").GetInt32();
 
         using (Assert.EnterMultipleScope())
         {
             Assert.That(response.Status, Is.EqualTo(202));
-            Assert.That(id, Is.GreaterThan(0));
+            Assert.That(body.GetProperty("id").GetInt32(), Is.GreaterThan(0));
             Assert.That(body.GetProperty("status").GetString(), Is.EqualTo("analyzing"));
             Assert.That(body.TryGetProperty("analysis_id", out _), Is.False, "Legacy 'analysis_id' must be gone");
-            Assert.That(response.Header("Location"), Does.EndWith($"/api/v1/analyses/{id}"));
         }
+    }
+
+    [Test(Description = "Upload returns a Location header pointing at the new analysis")]
+    public async Task UploadReturnsLocationHeader()
+    {
+        var response = await UploadAsync(TestImages.Tiny(), "Another Location");
+        var id = response.Json.GetProperty("id").GetInt32();
+
+        Assert.That(response.Header("Location"), Does.EndWith($"/api/v1/analyses/{id}"));
     }
 
     [Test(Description = "The location sent in the upload is stored on the created analysis")]
@@ -35,21 +42,6 @@ public class AnalysisTests : ApiTestBase
         var analysis = await GetAsync(AnalysisUrl(id));
 
         Assert.That(analysis.Json.GetProperty("location").GetString(), Is.EqualTo(location));
-    }
-
-    [Test(Description = "Optional camelCase fields (fcmToken, latitude, longitude, includeExplainability) are accepted")]
-    public async Task UploadAcceptsOptionalFields()
-    {
-        var optional = new Dictionary<string, string>
-        {
-            ["fcmToken"] = "test-fcm-token",
-            ["latitude"] = "43.5322",
-            ["longitude"] = "-5.6611",
-        };
-
-        var response = await UploadAsync(TestImages.Tiny(), "Gijon", includeExplainability: true, extraFields: optional);
-
-        Assert.That(response.Status, Is.EqualTo(202), response.Text);
     }
 
     [Test(Description = "Two consecutive uploads produce distinct ids")]

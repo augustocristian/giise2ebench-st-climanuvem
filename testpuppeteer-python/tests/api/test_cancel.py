@@ -35,3 +35,9 @@ def test_patch_with_other_status_returns_422_and_leaves_analysis_untouched(api: 
 
     assert response.status_code == 422
     assert api.get(url).json()["status"] == "analyzing"
+
+
+def test_cancel_without_authorization_returns_401(api: ApiClient) -> None:
+    url = api.analysis_url(api.create_analysis("Auth Check City"))
+
+    assert_problem(api.patch_status(url, "cancelled", auth=False), 401, "NOT_AUTHENTICATED")

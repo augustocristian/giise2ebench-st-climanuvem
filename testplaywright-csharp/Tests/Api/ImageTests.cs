@@ -47,4 +47,14 @@ public class ImageTests : ApiTestBase
 
         Assert.That(response.Status, Is.EqualTo(404));
     }
+
+    [Test(Description = "imageUrl of an analysis is the relative /api/v1/analyses/{id}/image path")]
+    public async Task ImageUrlIsRelativePath()
+    {
+        var id = await CreateAnalysisAsync("Image Url City");
+
+        var response = await GetAsync(AnalysisUrl(id));
+
+        Assert.That(response.Json.GetProperty("imageUrl").GetString(), Is.EqualTo($"/api/v1/analyses/{id}/image"));
+    }
 }
