@@ -14,59 +14,24 @@ import java.util.List;
  */
 public class RegisterPage extends BasePage {
 
-    private static final By USERNAME_INPUT         = inputByPlaceholder("Username");
-    private static final By EMAIL_INPUT            = inputByPlaceholder("Email address");
-    private static final By PASSWORD_INPUT         = inputByPlaceholder("Password");
-    private static final By CONFIRM_PASSWORD_INPUT = inputByPlaceholder("Confirm password");
+    private static final By USERNAME_INPUT         = testId("register-username-input");
+    private static final By EMAIL_INPUT            = testId("register-email-input");
+    private static final By PASSWORD_INPUT         = testId("register-password-input");
+    private static final By CONFIRM_PASSWORD_INPUT = testId("register-confirm-password-input");
     private static final By ALL_INPUTS             = By.cssSelector("input");
-    private static final By LOGIN_LINK             = byPartialText("Log in");
-    private static final By SUBMIT_BUTTONS         = By.xpath(
-            "//*[@role='button' or self::button or @tabindex]"
-                    + "[contains(translate(normalize-space(.),"
-                    + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ',"
-                    + "'abcdefghijklmnopqrstuvwxyz'), 'register')"
-                    + " or contains(translate(normalize-space(.),"
-                    + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ',"
-                    + "'abcdefghijklmnopqrstuvwxyz'), 'create')]");
-    private static final By HOME_MARKER            = byPartialText("Welcome!");
-    private static final By VERIFY_EMAIL_DIALOG    = By.xpath(
-            "//*[contains(translate(normalize-space(.),"
-                    + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ',"
-                    + "'abcdefghijklmnopqrstuvwxyz'), 'verify')"
-                    + " and contains(translate(normalize-space(.),"
-                    + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ',"
-                    + "'abcdefghijklmnopqrstuvwxyz'), 'email')]");
-    private static final By REGISTER_FEEDBACK      = By.xpath(
-            "//*[contains(translate(normalize-space(.),"
-                    + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ',"
-                    + "'abcdefghijklmnopqrstuvwxyz'), 'error')"
-                    + " or contains(translate(normalize-space(.),"
-                    + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ',"
-                    + "'abcdefghijklmnopqrstuvwxyz'), 'invalid')"
-                    + " or contains(translate(normalize-space(.),"
-                    + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ',"
-                    + "'abcdefghijklmnopqrstuvwxyz'), 'password')"
-                    + " or contains(translate(normalize-space(.),"
-                    + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ',"
-                    + "'abcdefghijklmnopqrstuvwxyz'), 'email')"
-                    + " or contains(translate(normalize-space(.),"
-                    + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ',"
-                    + "'abcdefghijklmnopqrstuvwxyz'), 'username')"
-                    + " or contains(translate(normalize-space(.),"
-                    + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ',"
-                    + "'abcdefghijklmnopqrstuvwxyz'), 'match')"
-                    + " or contains(translate(normalize-space(.),"
-                    + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ',"
-                    + "'abcdefghijklmnopqrstuvwxyz'), 'in use')"
-                    + " or contains(translate(normalize-space(.),"
-                    + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ',"
-                    + "'abcdefghijklmnopqrstuvwxyz'), 'required')]");
+    private static final By LOGIN_LINK             = testId("register-login-link");
+    private static final By SUBMIT_BUTTONS         = testId("register-submit-button");
+    private static final By HOME_MARKER            = testId("home-welcome");
+    private static final By VERIFY_EMAIL_DIALOG    = testId("register-feedback");
+    private static final By FEEDBACK_TITLE         = By.cssSelector(
+            "[data-testid='register-feedback'] [data-testid='dialog-title']");
+    private static final By REGISTER_FEEDBACK      = testId("register-feedback");
     private final String frontendUrl;
 
     public RegisterPage(WebDriver driver, String frontendUrl) {
         super(driver);
         this.frontendUrl = frontendUrl;
-        wait.until(ExpectedConditions.visibilityOfElementLocated(USERNAME_INPUT));
+        waitVisible(USERNAME_INPUT);
     }
 
     // ── Queries ───────────────────────────────────────────────────────────────
@@ -77,10 +42,13 @@ public class RegisterPage extends BasePage {
     public boolean isConfirmPasswordInputPresent() { return isPresent(CONFIRM_PASSWORD_INPUT) || visibleInputCount() >= 4; }
     public boolean isLoginLinkPresent()            { return isPresent(LOGIN_LINK);             }
     public boolean isHomeVisible()                 { return isPresent(HOME_MARKER);            }
-    public boolean isVerificationDialogVisible()   { return isVisible(VERIFY_EMAIL_DIALOG);    }
+    public boolean isVerificationDialogVisible()   {
+        return isVisible(VERIFY_EMAIL_DIALOG) && visibleText(FEEDBACK_TITLE).contains("Successful");
+    }
 
     public boolean hasRegisterErrorOrValidation() {
-        return isVisible(REGISTER_FEEDBACK) || hasInvalidRequiredInput();
+        boolean errorDialog = isVisible(REGISTER_FEEDBACK) && visibleText(FEEDBACK_TITLE).trim().equals("Error");
+        return errorDialog || hasInvalidRequiredInput();
     }
 
     // ── Actions ───────────────────────────────────────────────────────────────
@@ -88,6 +56,11 @@ public class RegisterPage extends BasePage {
     public RegisterPage enterUsername(String username) {
         fillElement(inputAt(0, USERNAME_INPUT), username);
         return this;
+    }
+
+    /** Current value of the username field (the input caps its length at 20 characters). */
+    public String getUsernameValue() {
+        return waitVisible(USERNAME_INPUT).getAttribute("value");
     }
 
     public RegisterPage enterEmail(String email) {
@@ -119,12 +92,12 @@ public class RegisterPage extends BasePage {
     }
 
     public HomePage waitForHome() {
-        wait.until(ExpectedConditions.visibilityOfElementLocated(HOME_MARKER));
+        waitVisible(HOME_MARKER);
         return new HomePage(driver, frontendUrl);
     }
 
     public RegisterPage waitForVerificationDialog() {
-        wait.until(ExpectedConditions.visibilityOfElementLocated(VERIFY_EMAIL_DIALOG));
+        waitVisible(VERIFY_EMAIL_DIALOG);
         return this;
     }
 

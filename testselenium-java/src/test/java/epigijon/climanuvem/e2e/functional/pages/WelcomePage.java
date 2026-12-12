@@ -12,16 +12,16 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
  */
 public class WelcomePage extends BasePage {
 
-    private static final By GUEST_BUTTON  = byPartialText("Continue as guest");
-    private static final By LOGIN_BUTTON  = byPartialText("Log In");
-    private static final By APP_TITLE     = byPartialText("ClimaNuvem");
-    private static final By TAGLINE       = byPartialText("Pocket Meteorologist");
+    private static final By GUEST_BUTTON  = testId("welcome-guest-button");
+    private static final By LOGIN_BUTTON  = testId("welcome-login-button");
+    private static final By APP_TITLE     = testId("welcome-title");
+    private static final By TAGLINE       = testId("welcome-tagline");
     private final String frontendUrl;
 
     public WelcomePage(WebDriver driver, String frontendUrl) {
         super(driver);
         this.frontendUrl = frontendUrl;
-        wait.until(ExpectedConditions.visibilityOfElementLocated(GUEST_BUTTON));
+        waitVisible(GUEST_BUTTON);
     }
 
     // ── Queries ───────────────────────────────────────────────────────────────
@@ -30,7 +30,7 @@ public class WelcomePage extends BasePage {
     public boolean isTaglineVisible()         { return isPresent(TAGLINE);      }
     public boolean isLoginButtonPresent()     { return isPresent(LOGIN_BUTTON); }
     public boolean isGuestButtonPresent()     { return isPresent(GUEST_BUTTON); }
-    public boolean isHomeVisible()            { return isPresent(byPartialText("Welcome!")); }
+    public boolean isHomeVisible()            { return isPresent(testId("home-welcome")); }
 
     // ── Actions ───────────────────────────────────────────────────────────────
 

@@ -23,6 +23,7 @@ module.exports = defineConfig({
       ANALYSIS_TIMEOUT_MS: 360000,
       ACCOUNTS_FILE: 'cypress/fixtures/accounts.local.csv',
       REGISTER_EMAIL_DOMAIN: 'gmail.com',
+      PASSWORD_POLICY_ENFORCED: false,
       FIREBASE_WEB_API_KEY: '',
       REAL_OLLAMA_TESTS: false,
     },

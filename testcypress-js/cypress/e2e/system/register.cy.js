@@ -1,5 +1,6 @@
 // Cypress system spec for account creation, derived from the same Base
-// Choice table as testselenium-java's TestRegisterSystem.
+// Choice table as testselenium-java's TestRegisterSystem and structured in
+// the same five tests.
 import { onWelcomePage, deleteFirebaseAccountIfConfigured } from '../../support/flows';
 import { loginAccount } from '../../support/common/testAccounts';
 
@@ -37,48 +38,38 @@ describe('Register system', () => {
     deleteFirebaseAccountIfConfigured(email, VALID_PASSWORD);
   });
 
-  describe('2 - Username and email validation errors are rejected', () => {
-    it('Empty username is rejected', () => {
-      assertRegistrationRejected('', uniqueRegisterEmail(), VALID_PASSWORD, VALID_PASSWORD);
-    });
+  it('2 - Username and email validation errors are rejected', () => {
+    const existingAccount = loginAccount();
 
-    it('Two-character username is rejected', () => {
-      assertRegistrationRejected(USERNAME_2, uniqueRegisterEmail(), VALID_PASSWORD, VALID_PASSWORD);
-    });
-
-    it('Twenty-one-character username is rejected', () => {
-      assertRegistrationRejected(USERNAME_21, uniqueRegisterEmail(), VALID_PASSWORD, VALID_PASSWORD);
-    });
-
-    it('Invalid email is rejected', () => {
-      assertRegistrationRejected(VALID_USERNAME_20, 'invalid-email', VALID_PASSWORD, VALID_PASSWORD);
-    });
-
-    it('Email already in use is rejected', () => {
-      const existingAccount = loginAccount();
-      assertRegistrationRejected(VALID_USERNAME_20, existingAccount.email, VALID_PASSWORD, VALID_PASSWORD);
-    });
+    // Empty username
+    assertRegistrationRejected('', uniqueRegisterEmail(), VALID_PASSWORD, VALID_PASSWORD);
+    // Two-character username
+    assertRegistrationRejected(USERNAME_2, uniqueRegisterEmail(), VALID_PASSWORD, VALID_PASSWORD);
+    // Invalid email
+    assertRegistrationRejected(VALID_USERNAME_20, 'invalid-email', VALID_PASSWORD, VALID_PASSWORD);
+    // Email already in use
+    assertRegistrationRejected(VALID_USERNAME_20, existingAccount.email, VALID_PASSWORD, VALID_PASSWORD);
   });
 
-  describe('3 - Password and confirmation validation errors are rejected', () => {
-    it('Empty password is rejected', () => {
-      assertRegistrationRejected(VALID_USERNAME_20, uniqueRegisterEmail(), '', '');
-    });
+  it('3 - Password and confirmation validation errors are rejected', () => {
+    // Empty password
+    assertRegistrationRejected(VALID_USERNAME_20, uniqueRegisterEmail(), '', '');
+    // Five-character password
+    assertRegistrationRejected(VALID_USERNAME_20, uniqueRegisterEmail(), PASSWORD_5, PASSWORD_5);
+    // Non-matching password confirmation
+    assertRegistrationRejected(VALID_USERNAME_20, uniqueRegisterEmail(), VALID_PASSWORD, DIFFERENT_CONFIRM_PASSWORD);
+  });
 
-    it('Five-character password is rejected', () => {
-      assertRegistrationRejected(VALID_USERNAME_20, uniqueRegisterEmail(), PASSWORD_5, PASSWORD_5);
-    });
+  it('2b - The username field caps its value at 20 characters', () => {
+    openRegisterPage().enterUsername(USERNAME_21).getUsernameValue().should('have.length', VALID_USERNAME_20.length);
+  });
 
-    it('Password without uppercase letters is rejected', () => {
-      assertRegistrationRejected(VALID_USERNAME_20, uniqueRegisterEmail(), PASSWORD_NO_UPPERCASE, PASSWORD_NO_UPPERCASE);
-    });
-
-    it('Password without numbers is rejected', () => {
-      assertRegistrationRejected(VALID_USERNAME_20, uniqueRegisterEmail(), PASSWORD_NO_NUMBER, PASSWORD_NO_NUMBER);
-    });
-
-    it('Non-matching password confirmation is rejected', () => {
-      assertRegistrationRejected(VALID_USERNAME_20, uniqueRegisterEmail(), VALID_PASSWORD, DIFFERENT_CONFIRM_PASSWORD);
-    });
+  it('3b - Passwords without an uppercase letter or a number are rejected', function () {
+    if (!Cypress.env('PASSWORD_POLICY_ENFORCED')) {
+      // The Firebase Auth emulator does not enforce password policies; set PASSWORD_POLICY_ENFORCED=true against a real project.
+      this.skip();
+    }
+    assertRegistrationRejected(VALID_USERNAME_20, uniqueRegisterEmail(), PASSWORD_NO_UPPERCASE, PASSWORD_NO_UPPERCASE);
+    assertRegistrationRejected(VALID_USERNAME_20, uniqueRegisterEmail(), PASSWORD_NO_NUMBER, PASSWORD_NO_NUMBER);
   });
 });

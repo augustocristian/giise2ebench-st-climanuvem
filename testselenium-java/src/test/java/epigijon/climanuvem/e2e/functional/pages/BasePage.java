@@ -76,6 +76,40 @@ abstract class BasePage {
         return driver.findElement(locator).getAttribute("value");
     }
 
+    /**
+     * Waits for the first displayed element matching {@code locator}. The app keeps previous stack
+     * screens mounted but hidden, so the same test id can exist on several screens.
+     */
+    protected WebElement waitVisible(By locator) {
+        return wait.until(webDriver -> {
+            for (WebElement el : driver.findElements(locator)) {
+                try {
+                    if (el.isDisplayed()) {
+                        return el;
+                    }
+                } catch (StaleElementReferenceException e) {
+                    return null;
+                }
+            }
+            return null;
+        });
+    }
+
+    /** Text of the first displayed element matching {@code locator}, or an empty string. */
+    protected String visibleText(By locator) {
+        for (WebElement el : driver.findElements(locator)) {
+            try {
+                if (el.isDisplayed()) {
+                    return el.getText();
+                }
+            } catch (StaleElementReferenceException e) {
+                return "";
+            }
+        }
+        return "";
+    }
+
+
     /** True when any element matching {@code locator} is currently visible. */
     protected boolean isVisible(By locator) {
         try {
@@ -116,6 +150,14 @@ abstract class BasePage {
     }
 
     // ── Shared locator factories ──────────────────────────────────────────────
+
+    /**
+     * CSS: the element carrying the given {@code data-testid} (the {@code testID} prop of the React Native
+     * frontend). The same ids are used by the Playwright, Cypress and Puppeteer suites.
+     */
+    protected static By testId(String id) {
+        return By.cssSelector("[data-testid='" + id + "']");
+    }
 
     /** XPath: any element whose full text equals {@code text}. */
     protected static By byText(String text) {

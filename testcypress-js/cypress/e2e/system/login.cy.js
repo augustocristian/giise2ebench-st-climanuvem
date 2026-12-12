@@ -1,8 +1,6 @@
 // Cypress system spec for the login functionality, derived from the same
-// Base Choice table as testselenium-java's TestLoginSystem. Each Java
-// Assertions.assertAll(...) sub-check becomes its own it() here: Mocha/Chai
-// stop at the first failed assertion within a test (no assertAll
-// equivalent), so one scenario per it() keeps failure reporting precise.
+// Base Choice table as testselenium-java's TestLoginSystem and structured in
+// the same four tests (the last two run once per login account).
 import { onWelcomePage, loginAsGuest } from '../../support/flows';
 import { loginAccounts, unknownAccount } from '../../support/common/testAccounts';
 
@@ -31,22 +29,18 @@ describe('Login system', () => {
         home.assertWelcomeMessageVisible();
       });
 
-      it('3a - Existing email with empty password is rejected', () => {
-        assertLoginRejected(onWelcomePage().clickLoginButton(), account.email, '');
-      });
-
-      it('3b - Unknown email with a password is rejected', () => {
+      it('3 - Invalid email/password login attempts are rejected', () => {
         const unknown = unknownAccount();
-        assertLoginRejected(onWelcomePage().clickLoginButton(), unknown.email, unknown.password);
-      });
+        const loginPage = onWelcomePage().clickLoginButton();
 
-      it('3c - Empty credentials are rejected', () => {
-        assertLoginRejected(onWelcomePage().clickLoginButton(), '', '');
-      });
-
-      it('3d - Existing email with incorrect password is rejected', () => {
-        const unknown = unknownAccount();
-        assertLoginRejected(onWelcomePage().clickLoginButton(), account.email, unknown.password);
+        // Existing email with empty password
+        assertLoginRejected(loginPage, account.email, '');
+        // Unknown email with a password
+        assertLoginRejected(loginPage, unknown.email, unknown.password);
+        // Empty credentials
+        assertLoginRejected(loginPage, '', '');
+        // Existing email with incorrect password
+        assertLoginRejected(loginPage, account.email, unknown.password);
       });
     });
   });

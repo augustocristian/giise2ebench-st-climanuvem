@@ -4,6 +4,7 @@ import epigijon.climanuvem.e2e.functional.common.BaseLoggedClass;
 import epigijon.climanuvem.e2e.functional.common.TestAccount;
 import epigijon.climanuvem.e2e.functional.pages.RegisterPage;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -50,8 +51,6 @@ class TestRegisterSystem extends BaseLoggedClass {
                         "Empty username must be rejected"),
                 () -> assertRegistrationRejected(USERNAME_2, uniqueRegisterEmail(), VALID_PASSWORD, VALID_PASSWORD,
                         "Two-character username must be rejected"),
-                () -> assertRegistrationRejected(USERNAME_21, uniqueRegisterEmail(), VALID_PASSWORD, VALID_PASSWORD,
-                        "Twenty-one-character username must be rejected"),
                 () -> assertRegistrationRejected(VALID_USERNAME_20, "invalid-email", VALID_PASSWORD, VALID_PASSWORD,
                         "Invalid email must be rejected"),
                 () -> assertRegistrationRejected(VALID_USERNAME_20, existingAccount.getEmail(), VALID_PASSWORD, VALID_PASSWORD,
@@ -68,14 +67,34 @@ class TestRegisterSystem extends BaseLoggedClass {
                 () -> assertRegistrationRejected(VALID_USERNAME_20, uniqueRegisterEmail(), PASSWORD_5, PASSWORD_5,
                         "Five-character password must be rejected"),
                 () -> assertRegistrationRejected(VALID_USERNAME_20, uniqueRegisterEmail(),
+                        VALID_PASSWORD, DIFFERENT_CONFIRM_PASSWORD,
+                        "Non-matching password confirmation must be rejected")
+        );
+    }
+
+    @Test
+    @DisplayName("2b - The username field caps its value at 20 characters")
+    void usernameFieldCapsLengthAtTwentyCharacters() {
+        RegisterPage registerPage = openRegisterPage().enterUsername(USERNAME_21);
+
+        Assertions.assertEquals(VALID_USERNAME_20.length(), registerPage.getUsernameValue().length(),
+                "The username field must cap its value at 20 characters");
+    }
+
+    @Test
+    @DisplayName("3b - Passwords without an uppercase letter or a number are rejected")
+    void passwordPolicyViolationsAreRejected() {
+        Assumptions.assumeTrue(passwordPolicyEnforced,
+                "The Firebase Auth emulator does not enforce password policies; "
+                        + "set PASSWORD_POLICY_ENFORCED=true against a real project.");
+
+        Assertions.assertAll(
+                () -> assertRegistrationRejected(VALID_USERNAME_20, uniqueRegisterEmail(),
                         PASSWORD_NO_UPPERCASE, PASSWORD_NO_UPPERCASE,
                         "Password without uppercase letters must be rejected"),
                 () -> assertRegistrationRejected(VALID_USERNAME_20, uniqueRegisterEmail(),
                         PASSWORD_NO_NUMBER, PASSWORD_NO_NUMBER,
-                        "Password without numbers must be rejected"),
-                () -> assertRegistrationRejected(VALID_USERNAME_20, uniqueRegisterEmail(),
-                        VALID_PASSWORD, DIFFERENT_CONFIRM_PASSWORD,
-                        "Non-matching password confirmation must be rejected")
+                        "Password without numbers must be rejected")
         );
     }
 

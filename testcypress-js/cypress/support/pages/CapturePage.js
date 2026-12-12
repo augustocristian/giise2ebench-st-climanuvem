@@ -1,10 +1,10 @@
 import BasePage from './BasePage';
 
-const CAMERA_CARD_TEXT = 'Take Photo';
-const GALLERY_CARD_TEXT = 'Gallery';
-const EXPLAINABILITY_TEXT = 'Explainability';
-const FORMATS_INFO_TEXT = 'Supported formats';
-const PAGE_HEADER_TEXT = 'Analyze Image';
+const CAMERA_CARD = 'capture-camera-card';
+const GALLERY_CARD = 'capture-gallery-card';
+const EXPLAINABILITY = 'capture-explainability';
+const FORMATS_INFO = 'capture-formats-info';
+const PAGE_HEADER = 'capture-header';
 
 /**
  * Page Object for the Capture (image-upload) screen. Constructing this
@@ -13,33 +13,33 @@ const PAGE_HEADER_TEXT = 'Analyze Image';
 export default class CapturePage extends BasePage {
   constructor() {
     super();
-    this.byPartialText(CAMERA_CARD_TEXT).should('be.visible');
+    this.byTestId(CAMERA_CARD).should('be.visible');
   }
 
   // ── Assertions ────────────────────────────────────────────────────────────
 
   assertCameraOptionVisible() {
-    this.byPartialText(CAMERA_CARD_TEXT).should('be.visible');
+    this.byTestId(CAMERA_CARD).should('be.visible');
     return this;
   }
 
   assertGalleryOptionVisible() {
-    this.byPartialText(GALLERY_CARD_TEXT).should('be.visible');
+    this.byTestId(GALLERY_CARD).should('be.visible');
     return this;
   }
 
   assertExplainabilityVisible() {
-    this.byPartialText(EXPLAINABILITY_TEXT).should('be.visible');
+    this.byTestId(EXPLAINABILITY).should('be.visible');
     return this;
   }
 
   assertFormatsInfoVisible() {
-    this.byPartialText(FORMATS_INFO_TEXT).should('be.visible');
+    this.byTestId(FORMATS_INFO).should('be.visible');
     return this;
   }
 
   assertPageHeaderVisible() {
-    this.byPartialText(PAGE_HEADER_TEXT).should('be.visible');
+    this.byTestId(PAGE_HEADER).should('be.visible');
     return this;
   }
 }

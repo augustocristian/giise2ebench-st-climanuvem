@@ -65,25 +65,17 @@ async def assert_theme_and_language_preferences_selectable(profile: ProfilePage)
 
 async def test_guest_session_theme_and_language_preferences_can_be_selected(guest_profile: ProfilePage) -> None:
     """Guest session - theme and language preferences can be selected"""
+    # The guest profile shows no account email.
+    assert "@" not in await guest_profile.displayed_email()
     await assert_theme_and_language_preferences_selectable(guest_profile)
 
 
-async def test_guest_session_shows_guest_label_instead_of_email(guest_profile: ProfilePage) -> None:
-    """Guest session - the profile shows no account email"""
-    assert "@" not in await guest_profile.displayed_email()
-
-
-async def test_authenticated_session_shows_the_account_email(
+async def test_authenticated_delete_account_shows_confirmation_and_can_be_cancelled(
     authenticated_profile: ProfilePage, profile_account: TestAccount,
 ) -> None:
-    """Authenticated session - the profile shows the email of the logged-in account"""
-    assert await authenticated_profile.displayed_email() == profile_account.email
-
-
-async def test_authenticated_delete_account_shows_confirmation_and_can_be_cancelled(
-    authenticated_profile: ProfilePage,
-) -> None:
     """Authenticated session - delete account opens confirmation and can be cancelled"""
+    # The profile shows the email of the logged-in account.
+    assert await authenticated_profile.displayed_email() == profile_account.email
     await authenticated_profile.open_delete_account_dialog()
     await authenticated_profile.expect_feedback("Delete Account?", "permanent")
 
