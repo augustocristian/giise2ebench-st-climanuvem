@@ -13,9 +13,8 @@ public class PingTests : ApiTestBase
         Assert.That(response.Json.GetProperty("ping").GetString(), Is.EqualTo("pong"));
     }
 
-    [TestCase("/", TestName = "PN-02 RootReturnsServiceStatus_WithTrailingSlash")]
-    [TestCase("", TestName = "PN-03 RootReturnsServiceStatus_WithoutTrailingSlash")]
-    [Description("GET /api/v1 and GET /api/v1/ return HTTP 200 with the service status payload")]
+    [TestCase("/", TestName = "RootReturnsServiceStatus_WithTrailingSlash", Description = "PN-02 GET /api/v1/ returns HTTP 200 with the service status payload")]
+    [TestCase("", TestName = "RootReturnsServiceStatus_WithoutTrailingSlash", Description = "PN-03 GET /api/v1 (no trailing slash) returns HTTP 200 with the service status payload")]
     public async Task RootReturnsServiceStatus(string path)
     {
         var response = await GetAsync(ApiUrl(path), auth: false);

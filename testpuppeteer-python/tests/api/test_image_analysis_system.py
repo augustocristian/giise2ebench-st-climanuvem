@@ -38,15 +38,15 @@ def has_normalized_box(cloud_details: list[dict]) -> bool:
     )
 
 
-def test_ia01_cloudy_jpg_completes_with_cloud_results(api: ApiClient) -> None:
-    """BASE - JPG under 5 MB without explainability completes with cloud results."""
+def test_cloudy_jpg_completes_with_cloud_results(api: ApiClient) -> None:
+    """IA-01 BASE - JPG under 5 MB without explainability completes with cloud results."""
     completed = upload_and_wait(api, test_images.cloudy(), "Base Gallery City", explain=False)
 
     assert completed["results"]["cloudTypes"], "A cloudy JPG must report at least one cloud type"
 
 
-def test_ia02_camera_origin_jpg_completes(api: ApiClient) -> None:
-    """2 - Camera-origin JPG is processed like a gallery upload."""
+def test_camera_origin_jpg_completes(api: ApiClient) -> None:
+    """IA-02 2 - Camera-origin JPG is processed like a gallery upload."""
     completed = upload_and_wait(
         api, test_images.cloudy(), "Camera City", explain=False, filename="camera-capture.jpg"
     )
@@ -54,29 +54,29 @@ def test_ia02_camera_origin_jpg_completes(api: ApiClient) -> None:
     assert completed["status"] == "completed"
 
 
-def test_ia03_missing_file_is_rejected(api: ApiClient) -> None:
-    """3 - Upload with no selected file is rejected with 422."""
+def test_missing_file_is_rejected(api: ApiClient) -> None:
+    """IA-03 3 - Upload with no selected file is rejected with 422."""
     response = api.upload(None, "No File City")
 
     assert response.status_code == 422, response.text
 
 
-def test_ia04_zero_byte_image_is_rejected(api: ApiClient) -> None:
-    """4 - Zero-byte image is rejected with 422 IMAGE_EMPTY."""
+def test_zero_byte_image_is_rejected(api: ApiClient) -> None:
+    """IA-04 4 - Zero-byte image is rejected with 422 IMAGE_EMPTY."""
     response = api.upload(b"", "Empty Image City", "empty.jpg", include_explainability=False)
 
     assert_problem(response, 422, "IMAGE_EMPTY")
 
 
-def test_ia05_image_larger_than_five_mb_is_rejected(api: ApiClient) -> None:
-    """5 - Image larger than 5 MB is rejected with 413 IMAGE_TOO_LARGE_MAX_5MB."""
+def test_image_larger_than_five_mb_is_rejected(api: ApiClient) -> None:
+    """IA-05 5 - Image larger than 5 MB is rejected with 413 IMAGE_TOO_LARGE_MAX_5MB."""
     response = api.upload(test_images.too_large(), "Too Large City", "too-large.jpg", include_explainability=False)
 
     assert_problem(response, 413, "IMAGE_TOO_LARGE_MAX_5MB")
 
 
-def test_ia06_non_jpg_upload_is_rejected(api: ApiClient) -> None:
-    """6 - Non-JPG upload is rejected with 415 INVALID_IMAGE_FORMAT_JPG_ONLY."""
+def test_non_jpg_upload_is_rejected(api: ApiClient) -> None:
+    """IA-06 6 - Non-JPG upload is rejected with 415 INVALID_IMAGE_FORMAT_JPG_ONLY."""
     response = api.upload(
         test_images.not_a_jpeg(), "Wrong Format City", "not-a-jpg.txt", "text/plain", include_explainability=False
     )
@@ -84,15 +84,15 @@ def test_ia06_non_jpg_upload_is_rejected(api: ApiClient) -> None:
     assert_problem(response, 415, "INVALID_IMAGE_FORMAT_JPG_ONLY")
 
 
-def test_ia07_explainability_completes_with_normalized_boxes(api: ApiClient) -> None:
-    """7 - Explainability with clouds completes with normalized bounding boxes."""
+def test_explainability_completes_with_normalized_boxes(api: ApiClient) -> None:
+    """IA-07 7 - Explainability with clouds completes with normalized bounding boxes."""
     completed = upload_and_wait(api, test_images.cloudy(), "Explainability City", explain=True)
 
     assert has_normalized_box(completed["results"]["cloudDetails"]), "At least one normalized box must be persisted"
 
 
-def test_ia08_clear_sky_completes_without_boxes(api: ApiClient) -> None:
-    """8 - No-cloud JPG without explainability completes without boxes."""
+def test_clear_sky_completes_without_boxes(api: ApiClient) -> None:
+    """IA-08 8 - No-cloud JPG without explainability completes without boxes."""
     results = upload_and_wait(api, test_images.clear_sky(), "Clear Sky City", explain=False)["results"]
 
     cloud_types = results["cloudTypes"]
