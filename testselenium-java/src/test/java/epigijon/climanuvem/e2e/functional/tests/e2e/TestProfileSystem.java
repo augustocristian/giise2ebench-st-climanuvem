@@ -23,7 +23,7 @@ class TestProfileSystem extends BaseLoggedClass {
         private static final String USERNAME_21 = "perfilPrueba123456789";
 
         @Test
-        @DisplayName("PS-01 Guest session - theme and language preferences can be selected")
+        @DisplayName("Guest session - theme and language preferences can be selected")
         void guestCanSelectThemeAndLanguagePreferences() {
                 ProfilePage profilePage = openGuestProfile();
 
@@ -54,7 +54,7 @@ class TestProfileSystem extends BaseLoggedClass {
 
         @ParameterizedTest(name = "{0}")
         @MethodSource("profileAccounts")
-        @DisplayName("PS-02 Authenticated session - delete account opens confirmation and can be cancelled")
+        @DisplayName("Authenticated session - delete account opens confirmation and can be cancelled")
         void authenticatedDeleteAccountShowsConfirmationAndCanBeCancelled(TestAccount account) {
                 ProfilePage profilePage = openAuthenticatedProfile(account)
                                 .openDeleteAccountDialog();
@@ -69,7 +69,7 @@ class TestProfileSystem extends BaseLoggedClass {
 
         @ParameterizedTest(name = "{0}")
         @MethodSource("profileAccounts")
-        @DisplayName("PS-03 Authenticated session - username length rules are enforced")
+        @DisplayName("Authenticated session - username length rules are enforced")
         void authenticatedUsernameLengthRulesAreEnforced(TestAccount account) {
                 ProfilePage profilePage = openAuthenticatedProfile(account);
                 String validUsername20 = username20DifferentFrom(profilePage.currentUsername());
@@ -95,7 +95,7 @@ class TestProfileSystem extends BaseLoggedClass {
 
         @ParameterizedTest(name = "{0}")
         @MethodSource("profileAccounts")
-        @DisplayName("PS-04 Authenticated session - theme and language preferences can be selected")
+        @DisplayName("Authenticated session - theme and language preferences can be selected")
         void authenticatedCanSelectThemeAndLanguagePreferences(TestAccount account) {
                 ProfilePage profilePage = openAuthenticatedProfile(account);
 

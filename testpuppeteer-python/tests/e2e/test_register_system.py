@@ -39,7 +39,7 @@ async def assert_registration_rejected(
 async def test_valid_account_data_creates_account(
     register_page: RegisterPage, created_accounts: list[tuple[str, str]], unique_email: Callable[[], str]
 ) -> None:
-    """RG-01 BASE - Valid account data creates the account"""
+    """BASE - Valid account data creates the account"""
     email = unique_email()
     created_accounts.append((email, VALID_PASSWORD))
 
@@ -51,7 +51,7 @@ async def test_valid_account_data_creates_account(
 async def test_username_and_email_validation_errors_are_rejected(
     register_page: RegisterPage, accounts: TestAccounts, unique_email: Callable[[], str]
 ) -> None:
-    """RG-02 2 - Username and email validation errors are rejected"""
+    """2 - Username and email validation errors are rejected"""
     existing = accounts.login_account()
 
     await assert_registration_rejected(
@@ -67,7 +67,7 @@ async def test_username_and_email_validation_errors_are_rejected(
 async def test_password_and_confirmation_validation_errors_are_rejected(
     register_page: RegisterPage, unique_email: Callable[[], str]
 ) -> None:
-    """RG-03 3 - Password and confirmation validation errors are rejected"""
+    """3 - Password and confirmation validation errors are rejected"""
     await assert_registration_rejected(
         register_page, VALID_USERNAME_20, unique_email(), "", "", PASSWORD_LENGTH_MESSAGE)
     await assert_registration_rejected(
@@ -78,7 +78,7 @@ async def test_password_and_confirmation_validation_errors_are_rejected(
 
 
 async def test_username_field_caps_length_at_twenty_characters(register_page: RegisterPage) -> None:
-    """RG-04 2b - The username field caps its value at 20 characters"""
+    """2b - The username field caps its value at 20 characters"""
     assert await register_page.type_username(USERNAME_21) == VALID_USERNAME_20
 
 
@@ -90,7 +90,7 @@ async def test_username_field_caps_length_at_twenty_characters(register_page: Re
 async def test_password_policy_violations_are_rejected(
     register_page: RegisterPage, unique_email: Callable[[], str]
 ) -> None:
-    """RG-05 3b - Passwords without an uppercase letter or a number are rejected"""
+    """3b - Passwords without an uppercase letter or a number are rejected"""
     for weak_password in (PASSWORD_NO_UPPERCASE, PASSWORD_NO_NUMBER):
         await assert_registration_rejected(
             register_page, VALID_USERNAME_20, unique_email(), weak_password, weak_password,

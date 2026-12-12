@@ -64,7 +64,7 @@ async def assert_theme_and_language_preferences_selectable(profile: ProfilePage)
 
 
 async def test_guest_session_theme_and_language_preferences_can_be_selected(guest_profile: ProfilePage) -> None:
-    """PS-01 Guest session - theme and language preferences can be selected"""
+    """Guest session - theme and language preferences can be selected"""
     # The guest profile shows no account email.
     assert "@" not in await guest_profile.displayed_email()
     await assert_theme_and_language_preferences_selectable(guest_profile)
@@ -73,7 +73,7 @@ async def test_guest_session_theme_and_language_preferences_can_be_selected(gues
 async def test_authenticated_delete_account_shows_confirmation_and_can_be_cancelled(
     authenticated_profile: ProfilePage, profile_account: TestAccount,
 ) -> None:
-    """PS-02 Authenticated session - delete account opens confirmation and can be cancelled"""
+    """Authenticated session - delete account opens confirmation and can be cancelled"""
     # The profile shows the email of the logged-in account.
     assert await authenticated_profile.displayed_email() == profile_account.email
     await authenticated_profile.open_delete_account_dialog()
@@ -83,7 +83,7 @@ async def test_authenticated_delete_account_shows_confirmation_and_can_be_cancel
 
 
 async def test_authenticated_username_length_rules_are_enforced(authenticated_profile: ProfilePage) -> None:
-    """PS-03 Authenticated session - username length rules are enforced"""
+    """Authenticated session - username length rules are enforced"""
     current_username = await authenticated_profile.current_username()
     await authenticated_profile.save_username(USERNAME_20_B if current_username == USERNAME_20_A else USERNAME_20_A)
     await authenticated_profile.expect_feedback("Profile updated", "updated successfully")
@@ -99,5 +99,5 @@ async def test_authenticated_username_length_rules_are_enforced(authenticated_pr
 async def test_authenticated_theme_and_language_preferences_can_be_selected(
     authenticated_profile: ProfilePage,
 ) -> None:
-    """PS-04 Authenticated session - theme and language preferences can be selected"""
+    """Authenticated session - theme and language preferences can be selected"""
     await assert_theme_and_language_preferences_selectable(authenticated_profile)

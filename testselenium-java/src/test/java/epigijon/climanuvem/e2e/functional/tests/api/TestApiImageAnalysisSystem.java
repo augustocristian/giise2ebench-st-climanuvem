@@ -49,7 +49,7 @@ class TestApiImageAnalysisSystem extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("IA-01 BASE - Gallery/API JPG under 5 MB without explainability completes with cloud results")
+    @DisplayName("BASE - Gallery/API JPG under 5 MB without explainability completes with cloud results")
     void baseGalleryJpgUnderLimitWithoutExplainabilityCompletesWithCloudResults() throws IOException {
         JsonObject upload = uploadAndAssertAnalyzing(createCloudyJpeg(), "base-gallery.jpg",
                 ContentType.IMAGE_JPEG, "Base Gallery City", false);
@@ -63,7 +63,7 @@ class TestApiImageAnalysisSystem extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("IA-02 2 - Camera-origin JPG is processed like a gallery upload")
+    @DisplayName("2 - Camera-origin JPG is processed like a gallery upload")
     void cameraOriginJpgIsProcessedLikeGalleryUpload() throws IOException {
         JsonObject upload = uploadAndAssertAnalyzing(createCloudyJpeg(), "camera-capture.jpg",
                 ContentType.IMAGE_JPEG, "Camera City", false);
@@ -76,7 +76,7 @@ class TestApiImageAnalysisSystem extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("IA-03 3 - Upload with no selected file is rejected")
+    @DisplayName("3 - Upload with no selected file is rejected")
     void uploadWithNoSelectedFileIsRejected() throws IOException {
         int status = uploadWithoutFileStatus(analysesUrl(""), "No File City");
 
@@ -86,7 +86,7 @@ class TestApiImageAnalysisSystem extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("IA-04 4 - Zero-byte image is rejected")
+    @DisplayName("4 - Zero-byte image is rejected")
     void zeroByteImageIsRejected() throws IOException {
         ApiResponse response = uploadImageResponse(analysesUrl(""), createEmptyImageBytes(), "empty.jpg",
                 ContentType.IMAGE_JPEG, "Empty Image City", false);
@@ -96,7 +96,7 @@ class TestApiImageAnalysisSystem extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("IA-05 5 - Image larger than 5 MB is rejected")
+    @DisplayName("5 - Image larger than 5 MB is rejected")
     void imageLargerThanFiveMbIsRejected() throws IOException {
         ApiResponse response = uploadImageResponse(analysesUrl(""), createTooLargePayload(), "too-large.jpg",
                 ContentType.IMAGE_JPEG, "Too Large City", false);
@@ -106,7 +106,7 @@ class TestApiImageAnalysisSystem extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("IA-06 6 - Non-JPG upload is rejected")
+    @DisplayName("6 - Non-JPG upload is rejected")
     void nonJpgUploadIsRejected() throws IOException {
         ApiResponse response = uploadImageResponse(analysesUrl(""), createNonJpegPayload(), "not-a-jpg.txt",
                 ContentType.TEXT_PLAIN, "Wrong Format City", false);
@@ -116,7 +116,7 @@ class TestApiImageAnalysisSystem extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("IA-07 7 - Explainability with clouds completes with normalized bounding boxes")
+    @DisplayName("7 - Explainability with clouds completes with normalized bounding boxes")
     void explainabilityWithCloudsCompletesWithNormalizedBoundingBoxes() throws IOException {
         JsonObject upload = uploadAndAssertAnalyzing(createCloudyJpeg(), "explainability-clouds.jpg",
                 ContentType.IMAGE_JPEG, "Explainability City", true);
@@ -130,7 +130,7 @@ class TestApiImageAnalysisSystem extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("IA-08 8 - No-cloud JPG without explainability completes without boxes")
+    @DisplayName("8 - No-cloud JPG without explainability completes without boxes")
     void noCloudJpgWithoutExplainabilityCompletesWithoutBoxes() throws IOException {
         JsonObject upload = uploadAndAssertAnalyzing(createNoCloudJpeg(), "clear-sky.jpg",
                 ContentType.IMAGE_JPEG, "Clear Sky City", false);

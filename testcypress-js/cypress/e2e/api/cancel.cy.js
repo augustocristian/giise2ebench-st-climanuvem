@@ -8,7 +8,7 @@ import { createAnalysis, patchAuth, requestNoAuth, expectProblem, analysisUrl } 
 const NON_EXISTENT_ID = 2147483647; // Integer.MAX_VALUE, mirroring the Java fixture
 
 describe('API: cancel', () => {
-  it("CC-01 returns HTTP 200 and the updated analysis for an analysis in 'analyzing' status", () => {
+  it("returns HTTP 200 and the updated analysis for an analysis in 'analyzing' status", () => {
     createAnalysis('Cancel Me City').then((analysisId) => {
       patchAuth(analysisUrl(`/${analysisId}`)).then((response) => {
         expect(response.status).to.eq(200);
@@ -18,7 +18,7 @@ describe('API: cancel', () => {
     });
   });
 
-  it('CC-02 returns HTTP 409 ANALYSIS_NOT_CANCELLABLE when the analysis is already cancelled', () => {
+  it('returns HTTP 409 ANALYSIS_NOT_CANCELLABLE when the analysis is already cancelled', () => {
     createAnalysis('Double Cancel City').then((analysisId) => {
       patchAuth(analysisUrl(`/${analysisId}`));
       patchAuth(analysisUrl(`/${analysisId}`)).then((response) =>
@@ -27,19 +27,19 @@ describe('API: cancel', () => {
     });
   });
 
-  it('CC-03 returns HTTP 404 ANALYSIS_NOT_FOUND for a non-existent analysis', () => {
+  it('returns HTTP 404 ANALYSIS_NOT_FOUND for a non-existent analysis', () => {
     patchAuth(analysisUrl(`/${NON_EXISTENT_ID}`)).then((response) =>
       expectProblem(response, 404, 'ANALYSIS_NOT_FOUND')
     );
   });
 
-  it('CC-04 returns HTTP 422 when the requested status is not "cancelled"', () => {
+  it('returns HTTP 422 when the requested status is not "cancelled"', () => {
     createAnalysis('Bad Status City').then((analysisId) => {
       patchAuth(analysisUrl(`/${analysisId}`), { status: 'completed' }).its('status').should('eq', 422);
     });
   });
 
-  it('CC-05 returns HTTP 401 without Authorization header', () => {
+  it('returns HTTP 401 without Authorization header', () => {
     createAnalysis('Auth Check City').then((analysisId) => {
       requestNoAuth('PATCH', analysisUrl(`/${analysisId}`), { status: 'cancelled' }).then((response) =>
         expectProblem(response, 401, 'NOT_AUTHENTICATED')

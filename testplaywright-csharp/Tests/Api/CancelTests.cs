@@ -7,7 +7,7 @@ namespace PlaywrightStClimanuvem.Tests.Api;
 [TestFixture]
 public class CancelTests : ApiTestBase
 {
-    [Test(Description = "CC-01 Cancelling an 'analyzing' analysis returns 200 and the updated object")]
+    [Test(Description = "Cancelling an 'analyzing' analysis returns 200 and the updated object")]
     public async Task CancelReturnsUpdatedAnalysis()
     {
         var id = await CreateAnalysisAsync("Cancel Me City");
@@ -22,7 +22,7 @@ public class CancelTests : ApiTestBase
         }
     }
 
-    [Test(Description = "CC-02 Cancelling an already cancelled analysis returns 409 ANALYSIS_NOT_CANCELLABLE")]
+    [Test(Description = "Cancelling an already cancelled analysis returns 409 ANALYSIS_NOT_CANCELLABLE")]
     public async Task CancelTwiceReturns409()
     {
         var id = await CreateAnalysisAsync("Double Cancel City");
@@ -33,7 +33,7 @@ public class CancelTests : ApiTestBase
         AssertProblem(second, 409, "ANALYSIS_NOT_CANCELLABLE");
     }
 
-    [Test(Description = "CC-03 Cancelling a non-existent analysis returns 404 ANALYSIS_NOT_FOUND")]
+    [Test(Description = "Cancelling a non-existent analysis returns 404 ANALYSIS_NOT_FOUND")]
     public async Task CancelUnknownReturns404()
     {
         var response = await PatchStatusAsync(AnalysisUrl(NonExistentId), "cancelled");
@@ -41,7 +41,7 @@ public class CancelTests : ApiTestBase
         AssertProblem(response, 404, "ANALYSIS_NOT_FOUND");
     }
 
-    [Test(Description = "CC-04 A status other than 'cancelled' returns 422 and leaves the analysis untouched")]
+    [Test(Description = "A status other than 'cancelled' returns 422 and leaves the analysis untouched")]
     public async Task PatchWithOtherStatusReturns422()
     {
         var id = await CreateAnalysisAsync("Bad Status City");
@@ -53,7 +53,7 @@ public class CancelTests : ApiTestBase
         Assert.That(stored.Json.GetProperty("status").GetString(), Is.EqualTo("analyzing"));
     }
 
-    [Test(Description = "CC-05 Cancelling without Authorization returns 401 NOT_AUTHENTICATED")]
+    [Test(Description = "Cancelling without Authorization returns 401 NOT_AUTHENTICATED")]
     public async Task CancelWithoutAuthorizationReturns401()
     {
         var id = await CreateAnalysisAsync("Auth Check City");

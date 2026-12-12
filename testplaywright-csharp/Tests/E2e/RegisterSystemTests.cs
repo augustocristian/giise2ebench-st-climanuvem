@@ -29,7 +29,7 @@ public class RegisterSystemTests : BrowserTestBase
     private static readonly Regex WeakPasswordMessage = new("uppercase letter and one number|too weak");
 
     [Test]
-    [Description("RG-01 BASE - Valid account data creates the account")]
+    [Description("BASE - Valid account data creates the account")]
     public async Task ValidAccountDataCreatesAccount()
     {
         var email = UniqueRegisterEmail();
@@ -48,7 +48,7 @@ public class RegisterSystemTests : BrowserTestBase
     }
 
     [Test]
-    [Description("RG-02 2 - Username and email validation errors are rejected")]
+    [Description("2 - Username and email validation errors are rejected")]
     public async Task UsernameAndEmailValidationErrorsAreRejected()
     {
         var existingAccount = TestAccountsData.LoginAccount();
@@ -60,7 +60,7 @@ public class RegisterSystemTests : BrowserTestBase
     }
 
     [Test]
-    [Description("RG-03 3 - Password and confirmation validation errors are rejected")]
+    [Description("3 - Password and confirmation validation errors are rejected")]
     public async Task PasswordAndConfirmationValidationErrorsAreRejected()
     {
         await AssertRegistrationRejectedAsync(ValidUsername20, UniqueRegisterEmail(), "", "", PasswordLengthMessage);
@@ -70,7 +70,7 @@ public class RegisterSystemTests : BrowserTestBase
     }
 
     [Test]
-    [Description("RG-04 2b - The username field caps its value at 20 characters")]
+    [Description("2b - The username field caps its value at 20 characters")]
     public async Task UsernameFieldCapsLengthAtTwentyCharacters()
     {
         var registerPage = await OpenRegisterPageAsync();
@@ -78,7 +78,7 @@ public class RegisterSystemTests : BrowserTestBase
     }
 
     [Test]
-    [Description("RG-05 3b - Passwords without an uppercase letter or a number are rejected")]
+    [Description("3b - Passwords without an uppercase letter or a number are rejected")]
     public async Task PasswordPolicyViolationsAreRejected()
     {
         Assume.That(TestSettings.PasswordPolicyEnforced,

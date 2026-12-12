@@ -4,7 +4,7 @@ namespace PlaywrightStClimanuvem.Tests.Api;
 [TestFixture]
 public class PingTests : ApiTestBase
 {
-    [Test(Description = "PN-01 GET /api/v1/ping returns 200 with {\"ping\":\"pong\"}")]
+    [Test(Description = "GET /api/v1/ping returns 200 with {\"ping\":\"pong\"}")]
     public async Task PingReturnsPong()
     {
         var response = await GetAsync(ApiUrl("/ping"), auth: false);
@@ -13,8 +13,8 @@ public class PingTests : ApiTestBase
         Assert.That(response.Json.GetProperty("ping").GetString(), Is.EqualTo("pong"));
     }
 
-    [TestCase("/", TestName = "RootReturnsServiceStatus_WithTrailingSlash", Description = "PN-02 GET /api/v1/ returns HTTP 200 with the service status payload")]
-    [TestCase("", TestName = "RootReturnsServiceStatus_WithoutTrailingSlash", Description = "PN-03 GET /api/v1 (no trailing slash) returns HTTP 200 with the service status payload")]
+    [TestCase("/", TestName = "RootReturnsServiceStatus_WithTrailingSlash")]
+    [TestCase("", TestName = "RootReturnsServiceStatus_WithoutTrailingSlash")]
     public async Task RootReturnsServiceStatus(string path)
     {
         var response = await GetAsync(ApiUrl(path), auth: false);
@@ -27,7 +27,7 @@ public class PingTests : ApiTestBase
         }
     }
 
-    [Test(Description = "PN-04 The unversioned GET /ping route no longer exists")]
+    [Test(Description = "The unversioned GET /ping route no longer exists")]
     public async Task LegacyPingReturns404()
     {
         var response = await GetAsync("/ping", auth: false);

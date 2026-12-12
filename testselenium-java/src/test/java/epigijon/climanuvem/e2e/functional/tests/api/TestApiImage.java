@@ -21,7 +21,7 @@ class TestApiImage extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("IM-01 GET /api/v1/analyses/{id}/image returns the JPEG for the owner")
+    @DisplayName("GET /api/v1/analyses/{id}/image returns the JPEG for the owner")
     void testOwnerGetsJpeg() throws IOException {
         int id = createAnalysis("Image City " + unique());
         ApiResponse response = getBytesResponse(analysisImageUrl(id), true);
@@ -39,7 +39,7 @@ class TestApiImage extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("IM-02 GET /api/v1/analyses/{id}/image without Authorization returns 401 NOT_AUTHENTICATED")
+    @DisplayName("GET /api/v1/analyses/{id}/image without Authorization returns 401 NOT_AUTHENTICATED")
     void testImageRequiresAuth() throws IOException {
         int id = createAnalysis("Image Auth City");
         assertProblem(getBytesResponse(analysisImageUrl(id), false), 401, "NOT_AUTHENTICATED");
@@ -47,14 +47,14 @@ class TestApiImage extends BaseApiClass {
 
     @AccessMode(resID = "backend", concurrency = 10, sharing = true, accessMode = "READONLY")
     @Test
-    @DisplayName("IM-03 GET /api/v1/analyses/{id}/image for an unknown id returns 404 ANALYSIS_NOT_FOUND")
+    @DisplayName("GET /api/v1/analyses/{id}/image for an unknown id returns 404 ANALYSIS_NOT_FOUND")
     void testImageUnknownId() throws IOException {
         assertProblem(getBytesResponse(analysisImageUrl(999999999), true), 404, "ANALYSIS_NOT_FOUND");
     }
 
     @AccessMode(resID = "backend", concurrency = 10, sharing = true, accessMode = "READONLY")
     @Test
-    @DisplayName("IM-04 GET /uploads/anything.jpg returns 404 (no public static mount)")
+    @DisplayName("GET /uploads/anything.jpg returns 404 (no public static mount)")
     void testUploadsMountIsGone() throws IOException {
         Assertions.assertEquals(404, getStatus(rootUrl("/uploads/anything.jpg")),
                 "/uploads must no longer be served publicly");
@@ -62,7 +62,7 @@ class TestApiImage extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("IM-05 imageUrl of an analysis is the relative /api/v1/analyses/{id}/image path")
+    @DisplayName("imageUrl of an analysis is the relative /api/v1/analyses/{id}/image path")
     void testImageUrlIsRelativeImageEndpoint() throws IOException {
         int id = createAnalysis("ImageUrl City");
         JsonObject analysis = getJsonObjectAuth(analysisUrl(id));

@@ -24,7 +24,7 @@ class TestApiAuth extends BaseApiClass {
 
     @AccessMode(resID = "backend", concurrency = 10, sharing = true, accessMode = "READONLY")
     @Test
-    @DisplayName("AU-01 GET /api/v1/test without Authorization header returns HTTP 401")
+    @DisplayName("GET /api/v1/test without Authorization header returns HTTP 401")
     void testTestEndpointRequiresAuth() throws IOException {
         Assertions.assertEquals(401, getStatus(apiUrl("/test")),
                 "/api/v1/test must return 401 when no Authorization header is sent");
@@ -32,7 +32,7 @@ class TestApiAuth extends BaseApiClass {
 
     @AccessMode(resID = "backend", concurrency = 10, sharing = true, accessMode = "READONLY")
     @Test
-    @DisplayName("AU-02 GET /api/v1/test with the test token returns HTTP 200 and user info")
+    @DisplayName("GET /api/v1/test with the test token returns HTTP 200 and user info")
     void testTestEndpointWithValidToken() throws IOException {
         Assertions.assertEquals(200, getStatusAuth(apiUrl("/test")),
                 "/api/v1/test must return 200 when a valid test token is provided");
@@ -46,7 +46,7 @@ class TestApiAuth extends BaseApiClass {
 
     @AccessMode(resID = "backend", concurrency = 10, sharing = true, accessMode = "READONLY")
     @Test
-    @DisplayName("AU-03 GET /api/v1/analyses without Authorization header returns 401 NOT_AUTHENTICATED")
+    @DisplayName("GET /api/v1/analyses without Authorization header returns 401 NOT_AUTHENTICATED")
     void testHistoryRequiresAuth() throws IOException {
         ApiResponse response = getResponse(analysesUrl(""));
         assertProblem(response, 401, "NOT_AUTHENTICATED");
@@ -57,7 +57,7 @@ class TestApiAuth extends BaseApiClass {
 
     @AccessMode(resID = "backend", concurrency = 10, sharing = true, accessMode = "READONLY")
     @Test
-    @DisplayName("AU-04 POST /api/v1/analyses without Authorization header returns 401")
+    @DisplayName("POST /api/v1/analyses without Authorization header returns 401")
     void testUploadRequiresAuth() throws IOException {
         ApiResponse response = uploadImageResponse(analysesUrl(""), createTestImage(), "test.jpg",
                 ContentType.IMAGE_JPEG, "No Auth City", null, false);
@@ -66,21 +66,21 @@ class TestApiAuth extends BaseApiClass {
 
     @AccessMode(resID = "backend", concurrency = 10, sharing = true, accessMode = "READONLY")
     @Test
-    @DisplayName("AU-05 GET /api/v1/analyses/{id} without Authorization header returns 401")
+    @DisplayName("GET /api/v1/analyses/{id} without Authorization header returns 401")
     void testSingleGetRequiresAuth() throws IOException {
         assertProblem(getResponse(analysisUrl(1)), 401, "NOT_AUTHENTICATED");
     }
 
     @AccessMode(resID = "backend", concurrency = 10, sharing = true, accessMode = "READONLY")
     @Test
-    @DisplayName("AU-06 PATCH /api/v1/analyses/{id} without Authorization header returns 401")
+    @DisplayName("PATCH /api/v1/analyses/{id} without Authorization header returns 401")
     void testPatchRequiresAuth() throws IOException {
         assertProblem(patchStatusResponse(analysisUrl(1), "cancelled", false), 401, "NOT_AUTHENTICATED");
     }
 
     @AccessMode(resID = "backend", concurrency = 10, sharing = true, accessMode = "READONLY")
     @Test
-    @DisplayName("AU-07 DELETE /api/v1/analyses/{id} and DELETE /api/v1/analyses without Authorization header return 401")
+    @DisplayName("DELETE /api/v1/analyses/{id} and DELETE /api/v1/analyses without Authorization header return 401")
     void testDeleteRequiresAuth() throws IOException {
         assertProblem(deleteResponse(analysisUrl(1), false), 401, "NOT_AUTHENTICATED");
         assertProblem(deleteResponse(analysesUrl(""), false), 401, "NOT_AUTHENTICATED");

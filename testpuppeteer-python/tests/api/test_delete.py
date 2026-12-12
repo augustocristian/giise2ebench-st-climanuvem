@@ -5,7 +5,6 @@ from tests.api.assertions import assert_problem
 
 
 def test_delete_single_returns_204_and_analysis_disappears(api: ApiClient) -> None:
-    """DL-01 DELETE /api/v1/analyses/{id} returns HTTP 204 with no body and the analysis disappears"""
     analysis_id = api.create_analysis("Delete Me City")
 
     response = api.delete(api.analysis_url(analysis_id))
@@ -17,12 +16,10 @@ def test_delete_single_returns_204_and_analysis_disappears(api: ApiClient) -> No
 
 
 def test_delete_unknown_returns_404(api: ApiClient) -> None:
-    """DL-02 DELETE /api/v1/analyses/{id} returns 404 ANALYSIS_NOT_FOUND when the analysis does not exist"""
     assert_problem(api.delete(api.analysis_url(NON_EXISTENT_ID)), 404, "ANALYSIS_NOT_FOUND")
 
 
 def test_delete_collection_clears_history(api: ApiClient) -> None:
-    """DL-03 DELETE /api/v1/analyses returns HTTP 204 and clears the user's entire history"""
     api.create_analysis("Bulk Delete A")
     api.create_analysis("Bulk Delete B")
 
@@ -34,7 +31,6 @@ def test_delete_collection_clears_history(api: ApiClient) -> None:
 
 
 def test_delete_collection_when_empty_returns_204(api: ApiClient) -> None:
-    """DL-04 DELETE /api/v1/analyses returns HTTP 204 even when the user has no data"""
     api.delete_all_analyses()
 
     assert api.delete(api.analyses_url()).status_code == 204

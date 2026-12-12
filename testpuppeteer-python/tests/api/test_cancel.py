@@ -8,7 +8,6 @@ from tests.api.assertions import assert_problem
 
 
 def test_cancel_returns_updated_analysis(api: ApiClient) -> None:
-    """CC-01 PATCH /api/v1/analyses/{id} returns HTTP 200 and the updated analysis with status 'cancelled'"""
     analysis_id = api.create_analysis("Cancel Me City")
 
     response = api.patch_status(api.analysis_url(analysis_id), "cancelled")
@@ -19,7 +18,6 @@ def test_cancel_returns_updated_analysis(api: ApiClient) -> None:
 
 
 def test_cancel_twice_returns_409(api: ApiClient) -> None:
-    """CC-02 PATCH /api/v1/analyses/{id} returns 409 ANALYSIS_NOT_CANCELLABLE when already cancelled"""
     url = api.analysis_url(api.create_analysis("Double Cancel City"))
     api.patch_status(url, "cancelled")
 
@@ -27,12 +25,10 @@ def test_cancel_twice_returns_409(api: ApiClient) -> None:
 
 
 def test_cancel_unknown_returns_404(api: ApiClient) -> None:
-    """CC-03 PATCH /api/v1/analyses/{id} returns 404 ANALYSIS_NOT_FOUND for a non-existent analysis"""
     assert_problem(api.patch_status(api.analysis_url(NON_EXISTENT_ID), "cancelled"), 404, "ANALYSIS_NOT_FOUND")
 
 
 def test_patch_with_other_status_returns_422_and_leaves_analysis_untouched(api: ApiClient) -> None:
-    """CC-04 PATCH /api/v1/analyses/{id} with a status other than 'cancelled' returns HTTP 422"""
     url = api.analysis_url(api.create_analysis("Bad Status City"))
 
     response = api.patch_status(url, "completed")
@@ -42,7 +38,6 @@ def test_patch_with_other_status_returns_422_and_leaves_analysis_untouched(api: 
 
 
 def test_cancel_without_authorization_returns_401(api: ApiClient) -> None:
-    """CC-05 PATCH /api/v1/analyses/{id} without Authorization header returns HTTP 401"""
     url = api.analysis_url(api.create_analysis("Auth Check City"))
 
     assert_problem(api.patch_status(url, "cancelled", auth=False), 401, "NOT_AUTHENTICATED")

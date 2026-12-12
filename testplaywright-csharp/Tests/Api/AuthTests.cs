@@ -9,7 +9,7 @@ namespace PlaywrightStClimanuvem.Tests.Api;
 [TestFixture]
 public class AuthTests : ApiTestBase
 {
-    [Test(Description = "AU-02 GET /api/v1/test with the test token returns 200 and user info")]
+    [Test(Description = "GET /api/v1/test with the test token returns 200 and user info")]
     public async Task TestEndpointWithTokenReturnsUser()
     {
         var response = await GetAsync(ApiUrl("/test"));
@@ -22,19 +22,19 @@ public class AuthTests : ApiTestBase
         }
     }
 
-    [Test(Description = "AU-01 GET /api/v1/test without Authorization returns 401 NOT_AUTHENTICATED")]
+    [Test(Description = "GET /api/v1/test without Authorization returns 401 NOT_AUTHENTICATED")]
     public async Task TestEndpointRequiresAuthorization()
     {
         AssertUnauthenticated(await SendAsync("GET", ApiUrl("/test"), auth: false));
     }
 
-    [Test(Description = "AU-03 GET /api/v1/analyses without Authorization returns 401 NOT_AUTHENTICATED")]
+    [Test(Description = "GET /api/v1/analyses without Authorization returns 401 NOT_AUTHENTICATED")]
     public async Task ListRequiresAuthorization()
     {
         AssertUnauthenticated(await SendAsync("GET", ApiUrl("/analyses"), auth: false));
     }
 
-    [Test(Description = "AU-04 POST /api/v1/analyses without Authorization returns 401 NOT_AUTHENTICATED")]
+    [Test(Description = "POST /api/v1/analyses without Authorization returns 401 NOT_AUTHENTICATED")]
     public async Task UploadRequiresAuthorization()
     {
         var response = await UploadAsync(TestImages.Tiny(), "No Auth City", auth: false);
@@ -42,13 +42,13 @@ public class AuthTests : ApiTestBase
         AssertUnauthenticated(response);
     }
 
-    [Test(Description = "AU-05 GET /api/v1/analyses/{id} without Authorization returns 401 NOT_AUTHENTICATED")]
+    [Test(Description = "GET /api/v1/analyses/{id} without Authorization returns 401 NOT_AUTHENTICATED")]
     public async Task GetSingleRequiresAuthorization()
     {
         AssertUnauthenticated(await SendAsync("GET", ApiUrl("/analyses/1"), auth: false));
     }
 
-    [Test(Description = "AU-06 PATCH /api/v1/analyses/{id} without Authorization returns 401 NOT_AUTHENTICATED")]
+    [Test(Description = "PATCH /api/v1/analyses/{id} without Authorization returns 401 NOT_AUTHENTICATED")]
     public async Task PatchRequiresAuthorization()
     {
         var response = await PatchStatusAsync(AnalysisUrl(1), "cancelled", auth: false);
@@ -56,7 +56,7 @@ public class AuthTests : ApiTestBase
         AssertUnauthenticated(response);
     }
 
-    [Test(Description = "AU-07 DELETE /api/v1/analyses/{id} and DELETE /api/v1/analyses without Authorization return 401")]
+    [Test(Description = "DELETE /api/v1/analyses/{id} and DELETE /api/v1/analyses without Authorization return 401")]
     public async Task DeleteRequiresAuthorization()
     {
         AssertUnauthenticated(await SendAsync("DELETE", ApiUrl("/analyses/1"), auth: false));

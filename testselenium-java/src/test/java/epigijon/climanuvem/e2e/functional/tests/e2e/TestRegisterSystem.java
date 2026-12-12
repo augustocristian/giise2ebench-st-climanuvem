@@ -24,7 +24,7 @@ class TestRegisterSystem extends BaseLoggedClass {
     private static final String DIFFERENT_CONFIRM_PASSWORD = "Other1";
 
     @Test
-    @DisplayName("RG-01 BASE - Valid account data creates the account")
+    @DisplayName("BASE - Valid account data creates the account")
     void validAccountDataCreatesAccount() {
         String email = uniqueRegisterEmail();
 
@@ -42,7 +42,7 @@ class TestRegisterSystem extends BaseLoggedClass {
     }
 
     @Test
-    @DisplayName("RG-02 2 - Username and email validation errors are rejected")
+    @DisplayName("2 - Username and email validation errors are rejected")
     void usernameAndEmailValidationErrorsAreRejected() {
         TestAccount existingAccount = loginAccount();
 
@@ -59,7 +59,7 @@ class TestRegisterSystem extends BaseLoggedClass {
     }
 
     @Test
-    @DisplayName("RG-03 3 - Password and confirmation validation errors are rejected")
+    @DisplayName("3 - Password and confirmation validation errors are rejected")
     void passwordAndConfirmationValidationErrorsAreRejected() {
         Assertions.assertAll(
                 () -> assertRegistrationRejected(VALID_USERNAME_20, uniqueRegisterEmail(), "", "",
@@ -73,7 +73,7 @@ class TestRegisterSystem extends BaseLoggedClass {
     }
 
     @Test
-    @DisplayName("RG-04 2b - The username field caps its value at 20 characters")
+    @DisplayName("2b - The username field caps its value at 20 characters")
     void usernameFieldCapsLengthAtTwentyCharacters() {
         RegisterPage registerPage = openRegisterPage().enterUsername(USERNAME_21);
 
@@ -82,7 +82,7 @@ class TestRegisterSystem extends BaseLoggedClass {
     }
 
     @Test
-    @DisplayName("RG-05 3b - Passwords without an uppercase letter or a number are rejected")
+    @DisplayName("3b - Passwords without an uppercase letter or a number are rejected")
     void passwordPolicyViolationsAreRejected() {
         Assumptions.assumeTrue(passwordPolicyEnforced,
                 "The Firebase Auth emulator does not enforce password policies; "

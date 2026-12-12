@@ -20,7 +20,7 @@ public class LoginSystemTests : BrowserTestBase
     private static IEnumerable<TestAccount> LoginAccountsSource() => TestAccountsData.LoginAccounts();
 
     [Test]
-    [Description("LG-01 BASE - Guest login reaches Home")]
+    [Description("BASE - Guest login reaches Home")]
     public async Task GuestLoginReachesHome()
     {
         var home = await LoginAsGuestAsync();
@@ -28,7 +28,7 @@ public class LoginSystemTests : BrowserTestBase
     }
 
     [Test]
-    [Description("LG-02 BASE - Google login provider flow is available")]
+    [Description("BASE - Google login provider flow is available")]
     public async Task GoogleLoginProviderFlowIsAvailable()
     {
         var login = await OpenLoginPageAsync();
@@ -38,7 +38,7 @@ public class LoginSystemTests : BrowserTestBase
     }
 
     [TestCaseSource(nameof(LoginAccountsSource))]
-    [Description("LG-03 2 - Existing email with correct password reaches Home")]
+    [Description("2 - Existing email with correct password reaches Home")]
     public async Task ExistingEmailWithCorrectPasswordReachesHome(TestAccount account)
     {
         var home = await LoginAsync(account);
@@ -46,7 +46,7 @@ public class LoginSystemTests : BrowserTestBase
     }
 
     [TestCaseSource(nameof(LoginAccountsSource))]
-    [Description("LG-04 3 - Invalid email/password login attempts are rejected")]
+    [Description("3 - Invalid email/password login attempts are rejected")]
     public async Task InvalidEmailPasswordLoginAttemptsAreRejected(TestAccount account)
     {
         var unknown = TestAccountsData.UnknownAccount();

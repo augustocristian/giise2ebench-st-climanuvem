@@ -21,7 +21,7 @@ class TestApiPing extends BaseApiClass {
 
     @AccessMode(resID = "backend", concurrency = 10, sharing = true, accessMode = "READONLY")
     @Test
-    @DisplayName("PN-01 GET /api/v1/ping returns HTTP 200 with ping:pong payload")
+    @DisplayName("GET /api/v1/ping returns HTTP 200 with ping:pong payload")
     void testPingEndpoint() throws IOException {
         Assertions.assertEquals(200, getStatus(apiUrl("/ping")), "Expected HTTP 200 from /api/v1/ping");
 
@@ -32,7 +32,7 @@ class TestApiPing extends BaseApiClass {
 
     @AccessMode(resID = "backend", concurrency = 10, sharing = true, accessMode = "READONLY")
     @Test
-    @DisplayName("PN-02 GET /api/v1/ returns HTTP 200 with service status payload")
+    @DisplayName("GET /api/v1/ returns HTTP 200 with service status payload")
     void testRootEndpoint() throws IOException {
         Assertions.assertEquals(200, getStatus(apiUrl("/")), "Expected HTTP 200 from /api/v1/");
 
@@ -46,7 +46,7 @@ class TestApiPing extends BaseApiClass {
 
     @AccessMode(resID = "backend", concurrency = 10, sharing = true, accessMode = "READONLY")
     @Test
-    @DisplayName("PN-03 GET /api/v1 (no trailing slash) returns HTTP 200 with service status payload")
+    @DisplayName("GET /api/v1 (no trailing slash) returns HTTP 200 with service status payload")
     void testRootEndpointWithoutTrailingSlash() throws IOException {
         Assertions.assertEquals(200, getStatus(apiUrl("")), "Expected HTTP 200 from /api/v1");
         Assertions.assertEquals("ok", getJsonObject(apiUrl("")).get("status").getAsString());
@@ -54,7 +54,7 @@ class TestApiPing extends BaseApiClass {
 
     @AccessMode(resID = "backend", concurrency = 10, sharing = true, accessMode = "READONLY")
     @Test
-    @DisplayName("PN-04 Legacy unversioned GET /ping returns HTTP 404")
+    @DisplayName("Legacy unversioned GET /ping returns HTTP 404")
     void testLegacyPingIsGone() throws IOException {
         Assertions.assertEquals(404, getStatus(rootUrl("/ping")), "Unversioned /ping must no longer exist");
     }

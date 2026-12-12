@@ -21,7 +21,7 @@ public class ProfileSystemTests : BrowserTestBase
     private static IEnumerable<TestAccount> ProfileAccountsSource() => TestAccountsData.ProfileAccounts();
 
     [Test]
-    [Description("PS-01 Guest session - theme and language preferences can be selected")]
+    [Description("Guest session - theme and language preferences can be selected")]
     public async Task GuestSessionThemeAndLanguagePreferencesCanBeSelected()
     {
         var profilePage = await OpenGuestProfileAsync();
@@ -29,7 +29,7 @@ public class ProfileSystemTests : BrowserTestBase
     }
 
     [TestCaseSource(nameof(ProfileAccountsSource))]
-    [Description("PS-02 Authenticated session - delete account opens confirmation and can be cancelled")]
+    [Description("Authenticated session - delete account opens confirmation and can be cancelled")]
     public async Task AuthenticatedDeleteAccountShowsConfirmationAndCanBeCancelled(TestAccount account)
     {
         var profilePage = await OpenAuthenticatedProfileAsync(account);
@@ -41,7 +41,7 @@ public class ProfileSystemTests : BrowserTestBase
     }
 
     [TestCaseSource(nameof(ProfileAccountsSource))]
-    [Description("PS-03 Authenticated session - username length rules are enforced")]
+    [Description("Authenticated session - username length rules are enforced")]
     public async Task AuthenticatedUsernameLengthRulesAreEnforced(TestAccount account)
     {
         var profilePage = await OpenAuthenticatedProfileAsync(account);
@@ -61,7 +61,7 @@ public class ProfileSystemTests : BrowserTestBase
     }
 
     [TestCaseSource(nameof(ProfileAccountsSource))]
-    [Description("PS-04 Authenticated session - theme and language preferences can be selected")]
+    [Description("Authenticated session - theme and language preferences can be selected")]
     public async Task AuthenticatedThemeAndLanguagePreferencesCanBeSelected(TestAccount account)
     {
         var profilePage = await OpenAuthenticatedProfileAsync(account);
