@@ -30,3 +30,11 @@ def test_image_unknown_id_returns_404(api: ApiClient) -> None:
 
 def test_uploads_mount_is_gone(api: ApiClient) -> None:
     assert api.get("/uploads/anything.jpg", auth=False).status_code == 404
+
+
+def test_image_url_is_relative_path(api: ApiClient) -> None:
+    analysis_id = api.create_analysis("Image Url City")
+
+    analysis = api.get(api.analysis_url(analysis_id)).json()
+
+    assert analysis["imageUrl"] == f"/api/v1/analyses/{analysis_id}/image"

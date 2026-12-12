@@ -1,27 +1,17 @@
 import BasePage from './BasePage';
 import LoginPage from './LoginPage';
 import HomePage from './HomePage';
-import { bodyTextContainsAny, hasInvalidRequiredInput } from '../common/domChecks';
+import { hasInvalidRequiredInput } from '../common/domChecks';
 
-const USERNAME_PLACEHOLDER = 'Username';
-const EMAIL_PLACEHOLDER = 'Email address';
-const PASSWORD_PLACEHOLDER = 'Password';
-const CONFIRM_PASSWORD_PLACEHOLDER = 'Confirm password';
-const LOGIN_LINK_TEXT = 'Log in';
-const HOME_MARKER_TEXT = 'Welcome!';
-const INTERACTIVE_SELECTOR = '[role="button"], button, [tabindex]';
-const SUBMIT_KEYWORDS = ['register', 'create'];
-const VERIFY_DIALOG_KEYWORDS = ['verif', 'email'];
-const REGISTER_FEEDBACK_KEYWORDS = [
-  'error',
-  'invalid',
-  'password',
-  'email',
-  'username',
-  'match',
-  'in use',
-  'required',
-];
+const USERNAME_INPUT = 'register-username-input';
+const EMAIL_INPUT = 'register-email-input';
+const PASSWORD_INPUT = 'register-password-input';
+const CONFIRM_PASSWORD_INPUT = 'register-confirm-password-input';
+const LOGIN_LINK = 'register-login-link';
+const SUBMIT_BUTTON = 'register-submit-button';
+const HOME_MARKER = 'home-welcome';
+const FEEDBACK = 'register-feedback';
+const FEEDBACK_TITLE = `[data-testid="${FEEDBACK}"] [data-testid="dialog-title"]`;
 
 /**
  * Page Object for the Register form. Constructing this object waits until
@@ -30,83 +20,80 @@ const REGISTER_FEEDBACK_KEYWORDS = [
 export default class RegisterPage extends BasePage {
   constructor() {
     super();
-    this.byPlaceholder(USERNAME_PLACEHOLDER).should('be.visible');
+    this.byTestId(USERNAME_INPUT).should('be.visible');
   }
 
   // ── Assertions / queries ─────────────────────────────────────────────────
 
   assertUsernameInputVisible() {
-    this.byPlaceholder(USERNAME_PLACEHOLDER).should('be.visible');
+    this.byTestId(USERNAME_INPUT).should('be.visible');
     return this;
   }
 
   assertEmailInputVisible() {
-    this.byPlaceholder(EMAIL_PLACEHOLDER).should('be.visible');
+    this.byTestId(EMAIL_INPUT).should('be.visible');
     return this;
   }
 
   assertPasswordInputVisible() {
-    this.byPlaceholder(PASSWORD_PLACEHOLDER).should('be.visible');
+    this.byTestId(PASSWORD_INPUT).should('be.visible');
     return this;
   }
 
   assertConfirmPasswordInputVisible() {
-    this.byPlaceholder(CONFIRM_PASSWORD_PLACEHOLDER).should('be.visible');
+    this.byTestId(CONFIRM_PASSWORD_INPUT).should('be.visible');
     return this;
   }
 
   assertLoginLinkVisible() {
-    this.byPartialText(LOGIN_LINK_TEXT).should('be.visible');
+    this.byTestId(LOGIN_LINK).should('be.visible');
     return this;
   }
 
-  /** Yields (Cypress-chainable) true when the "verify your email" guidance is showing. */
+  /** Yields (Cypress-chainable) true when the success dialog is showing. */
   isVerificationDialogVisible() {
     return cy.get('body').then(($body) => {
-      const text = $body.text().toLowerCase();
-      return VERIFY_DIALOG_KEYWORDS.every((keyword) => text.includes(keyword));
+      return $body.find(`${FEEDBACK_TITLE}:visible`).text().includes('Successful');
     });
   }
 
-  /** Yields (Cypress-chainable) true when a register error or validation feedback is showing. */
+  /** Yields (Cypress-chainable) true when an error dialog or native validation feedback is showing. */
   hasRegisterErrorOrValidation() {
     return cy.get('body').then(($body) => {
-      return bodyTextContainsAny($body, REGISTER_FEEDBACK_KEYWORDS) || hasInvalidRequiredInput($body[0].ownerDocument);
+      const title = $body.find(`${FEEDBACK_TITLE}:visible`).text().trim();
+      return title === 'Error' || hasInvalidRequiredInput($body[0].ownerDocument);
     });
+  }
+
+  /** Yields the current value of the username input. */
+  getUsernameValue() {
+    return this.byTestId(USERNAME_INPUT).invoke('val');
   }
 
   // ── Actions ───────────────────────────────────────────────────────────────
 
   enterUsername(username) {
-    this.replaceText(this.byPlaceholder(USERNAME_PLACEHOLDER), username);
+    this.replaceText(this.byTestId(USERNAME_INPUT), username);
     return this;
   }
 
   enterEmail(email) {
-    this.replaceText(this.byPlaceholder(EMAIL_PLACEHOLDER), email);
+    this.replaceText(this.byTestId(EMAIL_INPUT), email);
     return this;
   }
 
   enterPassword(password) {
-    this.replaceText(this.byPlaceholder(PASSWORD_PLACEHOLDER), password);
+    this.replaceText(this.byTestId(PASSWORD_INPUT), password);
     return this;
   }
 
   enterConfirmPassword(password) {
-    this.replaceText(this.byPlaceholder(CONFIRM_PASSWORD_PLACEHOLDER), password);
+    this.replaceText(this.byTestId(CONFIRM_PASSWORD_INPUT), password);
     return this;
   }
 
   submitRegister() {
-    cy.get('body').then(($body) => {
-      const candidates = Cypress.$.makeArray($body.find(INTERACTIVE_SELECTOR)).filter((el) => {
-        const text = el.textContent.trim().toLowerCase();
-        return SUBMIT_KEYWORDS.some((keyword) => text.includes(keyword));
-      });
-      const visible = [...candidates].reverse().find((el) => Cypress.$(el).is(':visible'));
-      cy.wrap(visible).click({ force: true });
-    });
-    return this;
+    return this.clickTestId(SUBMIT_BUTTON);
   }
 
   register(username, email, password, confirmPassword) {
@@ -118,26 +105,20 @@ export default class RegisterPage extends BasePage {
   }
 
   waitForHome() {
-    this.byPartialText(HOME_MARKER_TEXT).should('be.visible');
+    this.byTestId(HOME_MARKER).should('be.visible');
     return new HomePage();
   }
 
   waitForVerificationDialog() {
-    cy.get('body', { timeout: 30000 }).should(($body) => {
-      const text = $body.text().toLowerCase();
-      const shown = VERIFY_DIALOG_KEYWORDS.every((keyword) => text.includes(keyword));
-      if (!shown) {
-        throw new Error('Verification dialog did not appear before timeout');
-      }
-    });
+    cy.get(FEEDBACK_TITLE, { timeout: 30000 }).filter(':visible').should('contain.text', 'Successful');
     return this;
   }
 
   waitForRegisterFailure() {
     cy.get('body', { timeout: 30000 }).should(($body) => {
-      const hasFailure =
-        bodyTextContainsAny($body, REGISTER_FEEDBACK_KEYWORDS) || hasInvalidRequiredInput($body[0].ownerDocument);
-      const usernamePresent = $body.find(`input[placeholder="${USERNAME_PLACEHOLDER}"]`).length > 0;
+      const title = $body.find(`${FEEDBACK_TITLE}:visible`).text().trim();
+      const hasFailure = title === 'Error' || hasInvalidRequiredInput($body[0].ownerDocument);
+      const usernamePresent = $body.find(`[data-testid="${USERNAME_INPUT}"]`).length > 0;
       if (!(hasFailure && usernamePresent)) {
         throw new Error('Registration was not rejected before timeout');
       }
@@ -147,7 +128,7 @@ export default class RegisterPage extends BasePage {
 
   /** Navigates back to the Login form. */
   clickLoginLink() {
-    this.clickByText(LOGIN_LINK_TEXT);
+    this.clickTestId(LOGIN_LINK);
     return new LoginPage();
   }
 }

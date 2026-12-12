@@ -12,15 +12,15 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
  */
 public class CapturePage extends BasePage {
 
-    private static final By CAMERA_CARD        = byPartialText("Tomar Foto");
-    private static final By GALLERY_CARD       = byPartialText("Gallery");
-    private static final By EXPLAINABILITY     = byPartialText("Explicabilidad");
-    private static final By FORMATS_INFO       = byPartialText("Formatos soportados");
-    private static final By PAGE_HEADER        = byPartialText("Analyze Image");
+    private static final By CAMERA_CARD        = testId("capture-camera-card");
+    private static final By GALLERY_CARD       = testId("capture-gallery-card");
+    private static final By EXPLAINABILITY     = testId("capture-explainability");
+    private static final By FORMATS_INFO       = testId("capture-formats-info");
+    private static final By PAGE_HEADER        = testId("capture-header");
 
     public CapturePage(WebDriver driver) {
         super(driver);
-        wait.until(ExpectedConditions.visibilityOfElementLocated(CAMERA_CARD));
+        waitVisible(CAMERA_CARD);
     }
 
     // ── Queries ───────────────────────────────────────────────────────────────

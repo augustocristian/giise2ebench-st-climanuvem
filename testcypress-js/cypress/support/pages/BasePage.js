@@ -5,31 +5,25 @@
 // {force: true} stands in for it on the rare React Native Web element that
 // sits outside a real click box.
 export default class BasePage {
-  /** Deepest element whose text contains `text` — cy.contains()'s default semantics. */
-  byPartialText(text) {
-    return cy.contains(text);
+  /** Visible element(s) carrying the given data-testid (stack navigation keeps earlier screens mounted but hidden). */
+  byTestId(id) {
+    return cy.get(`[data-testid="${id}"]`).filter(':visible');
   }
 
-  /** `<input>` located by its placeholder attribute. */
-  byPlaceholder(placeholder) {
-    // Stack navigation keeps previous screens mounted (hidden), so only visible inputs count.
-    return cy.get(`input[placeholder="${placeholder}"]`).filter(':visible');
-  }
-
-  /** Clicks the element found by partial text; returns `this` for chaining. */
-  clickByText(text) {
-    this.byPartialText(text).scrollIntoView().click({ force: true });
+  /** Clicks the element with the given test id; returns `this` for chaining. */
+  clickTestId(id) {
+    this.byTestId(id).last().scrollIntoView().click({ force: true });
     return this;
   }
 
   /**
-   * Clicks the element found by partial text and retries the click until `isNextScreen(document)`
+   * Clicks the element with the given test id and retries the click until `isNextScreen(document)`
    * is true. On first load the app can render a button before its press handlers are attached, so
    * a single forced click may be silently lost.
    */
-  clickByTextUntil(text, isNextScreen, { attempts = 4, probeMs = 2500 } = {}) {
+  clickTestIdUntil(id, isNextScreen, { attempts = 4, probeMs = 2500 } = {}) {
     const attempt = (remaining) => {
-      this.clickByText(text);
+      this.clickTestId(id);
       cy.window({ log: false })
         .then((win) => new Cypress.Promise((resolve) => {
           const started = Date.now();
@@ -51,9 +45,9 @@ export default class BasePage {
     return this;
   }
 
-  /** Clears and types into the input located by placeholder; returns `this`. */
-  fillByPlaceholder(placeholder, text) {
-    this.replaceText(this.byPlaceholder(placeholder), text);
+  /** Clears and types into the input with the given test id; returns `this`. */
+  fillTestId(id, text) {
+    this.replaceText(this.byTestId(id), text);
     return this;
   }
 

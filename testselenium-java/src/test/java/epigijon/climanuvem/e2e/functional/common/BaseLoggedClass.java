@@ -63,6 +63,7 @@ public class BaseLoggedClass {
     protected static TestAccounts testAccounts;
     protected static String firebaseWebApiKey;
     protected static String registerEmailDomain;
+    protected static boolean passwordPolicyEnforced;
 
     protected WebDriver driver;
 
@@ -82,6 +83,7 @@ public class BaseLoggedClass {
         }
         firebaseWebApiKey = configuredValue(props, "FIREBASE_WEB_API_KEY", "");
         registerEmailDomain = configuredValue(props, "REGISTER_EMAIL_DOMAIN", "example.test");
+        passwordPolicyEnforced = Boolean.parseBoolean(configuredValue(props, "PASSWORD_POLICY_ENFORCED", "false"));
 
         log.info("Frontend URL: {}", frontendUrl);
         log.info("System-test accounts file: {}", accountsFile);

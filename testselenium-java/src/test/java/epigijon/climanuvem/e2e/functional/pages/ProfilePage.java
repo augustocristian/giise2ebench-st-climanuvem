@@ -12,35 +12,20 @@ import java.util.List;
  */
 public class ProfilePage extends BasePage {
 
-    private static final By PROFILE_TITLE = anyText("My Profile");
-    private static final By GUEST_PREFS = anyText("Guest preferences");
-    private static final By USERNAME_SECTION = anyText("Username");
-    private static final By DELETE_ACCOUNT = anyInteractiveText("Delete Account");
-    private static final By CONFIRM_DELETE = anyInteractiveText("Yes, delete");
-    private static final By CANCEL = anyInteractiveText("Cancel");
-    private static final By ACCEPT = By.xpath("//*[@role='button' or self::button or @tabindex]"
-            + "[contains(normalize-space(.),'Accept')"
-            + " or contains(normalize-space(.),'OK')]");
-    private static final By USERNAME_INPUT = By.cssSelector(
-            "input[placeholder='Enter your name']");
-    private static final By SAVE_BUTTON = anyInteractiveText("Save Changes");
-    private static final By STATUS_FEEDBACK = By.xpath(
-            "//*[contains(translate(normalize-space(.),"
-                    + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ',"
-                    + "'abcdefghijklmnopqrstuvwxyz'), 'profile updated')"
-                    + " or contains(translate(normalize-space(.),"
-                    + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ',"
-                    + "'abcdefghijklmnopqrstuvwxyz'), 'security failure')"
-                    + " or contains(translate(normalize-space(.),"
-                    + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ',"
-                    + "'abcdefghijklmnopqrstuvwxyz'), 'error deleting data')"
-                    + " or contains(translate(normalize-space(.),"
-                    + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ',"
-                    + "'abcdefghijklmnopqrstuvwxyz'), 'username must be between')]");
+    private static final By PROFILE_TITLE = testId("profile-title");
+    private static final By GUEST_PREFS = testId("profile-guest-preferences");
+    private static final By USERNAME_SECTION = testId("profile-username-section");
+    private static final By DELETE_ACCOUNT = testId("profile-delete-account-button");
+    private static final By CONFIRM_DELETE = testId("profile-delete-confirm-button");
+    private static final By CANCEL = testId("profile-delete-cancel-button");
+    private static final By ACCEPT = testId("dialog-accept-button");
+    private static final By USERNAME_INPUT = testId("profile-username-input");
+    private static final By SAVE_BUTTON = testId("profile-save-button");
+    private static final By STATUS_FEEDBACK = testId("profile-feedback");
 
     public ProfilePage(WebDriver driver) {
         super(driver);
-        wait.until(ExpectedConditions.visibilityOfElementLocated(PROFILE_TITLE));
+        waitVisible(PROFILE_TITLE);
     }
 
     public boolean isGuestPreferencesVisible() {
@@ -48,7 +33,7 @@ public class ProfilePage extends BasePage {
     }
 
     public ProfilePage waitForGuestProfile() {
-        wait.until(ExpectedConditions.visibilityOfElementLocated(GUEST_PREFS));
+        waitVisible(GUEST_PREFS);
         return this;
     }
 
@@ -57,8 +42,8 @@ public class ProfilePage extends BasePage {
     }
 
     public ProfilePage waitForAuthenticatedProfile() {
-        wait.until(ExpectedConditions.visibilityOfElementLocated(USERNAME_SECTION));
-        wait.until(ExpectedConditions.visibilityOfElementLocated(DELETE_ACCOUNT));
+        waitVisible(USERNAME_SECTION);
+        waitVisible(DELETE_ACCOUNT);
         return this;
     }
 
@@ -71,33 +56,33 @@ public class ProfilePage extends BasePage {
     }
 
     public ProfilePage chooseLightTheme() {
-        return chooseTheme("Light", "light");
+        return chooseTheme("profile-theme-light", "light");
     }
 
     public ProfilePage chooseDarkTheme() {
-        return chooseTheme("Dark", "dark");
+        return chooseTheme("profile-theme-dark", "dark");
     }
 
     public ProfilePage chooseSystemTheme() {
-        clickOption("System", false);
+        clickOption("profile-theme-system");
         waitForStoredValue("appTheme", "system");
         return this;
     }
 
     public ProfilePage chooseEnglishLanguage() {
-        clickOption("English", false);
+        clickOption("profile-language-english");
         waitForStoredValue("appLanguage", "en");
         return this;
     }
 
     public ProfilePage chooseSpanishLanguage() {
-        clickOption("Spanish", false);
+        clickOption("profile-language-spanish");
         waitForStoredValue("appLanguage", "es");
         return this;
     }
 
     public ProfilePage chooseSystemLanguage() {
-        clickOption("System", true);
+        clickOption("profile-language-system");
         waitForStoredValue("appLanguage", "system");
         return this;
     }
@@ -127,7 +112,7 @@ public class ProfilePage extends BasePage {
     }
 
     public boolean isSaveButtonEnabled() {
-        WebElement button = wait.until(ExpectedConditions.visibilityOfElementLocated(SAVE_BUTTON));
+        WebElement button = waitVisible(SAVE_BUTTON);
         Object disabled = runScript(
                 "var el = arguments[0];"
                         + "var target = el.closest('[role=\"button\"],button,[tabindex]') || el;"
@@ -139,7 +124,7 @@ public class ProfilePage extends BasePage {
     }
 
     public ProfilePage waitForProfileFeedback() {
-        wait.until(ExpectedConditions.visibilityOfElementLocated(STATUS_FEEDBACK));
+        waitVisible(STATUS_FEEDBACK);
         return this;
     }
 
@@ -151,7 +136,7 @@ public class ProfilePage extends BasePage {
 
     public ProfilePage openDeleteAccountDialog() {
         clickElement(lastVisible(DELETE_ACCOUNT));
-        wait.until(ExpectedConditions.visibilityOfElementLocated(CONFIRM_DELETE));
+        waitVisible(CONFIRM_DELETE);
         return this;
     }
 
@@ -161,31 +146,14 @@ public class ProfilePage extends BasePage {
         return this;
     }
 
-    private ProfilePage chooseTheme(String label, String storedValue) {
-        clickOption(label, false);
+    private ProfilePage chooseTheme(String optionId, String storedValue) {
+        clickOption(optionId);
         waitForStoredValue("appTheme", storedValue);
         return this;
     }
 
-    private void clickOption(String label, boolean lastMatch) {
-        clickElement(wait.until(webDriver -> {
-            List<WebElement> options = driver.findElements(anyInteractiveText(label));
-            if (lastMatch) {
-                for (int i = options.size() - 1; i >= 0; i--) {
-                    WebElement option = options.get(i);
-                    if (option.isDisplayed()) {
-                        return option;
-                    }
-                }
-            } else {
-                for (WebElement option : options) {
-                    if (option.isDisplayed()) {
-                        return option;
-                    }
-                }
-            }
-            return null;
-        }));
+    private void clickOption(String optionTestId) {
+        clickElement(waitVisible(testId(optionTestId)));
     }
 
     private void waitForStoredValue(String key, String expectedValue) {
@@ -220,14 +188,5 @@ public class ProfilePage extends BasePage {
             }
             return null;
         });
-    }
-
-    private static By anyText(String text) {
-        return By.xpath("//*[contains(normalize-space(.),'" + text + "')]");
-    }
-
-    private static By anyInteractiveText(String text) {
-        return By.xpath("//*[@role='button' or self::button or @tabindex]"
-                + "[contains(normalize-space(.),'" + text + "')]");
     }
 }

@@ -137,6 +137,7 @@ process/CI environment variable, a `cypress.env.json` file (gitignored), or
 | `ANALYSIS_TIMEOUT_MS` | `360000` | Maximum wait for real image-analysis completion |
 | `ACCOUNTS_FILE` | `cypress/fixtures/accounts.local.csv` | CSV file with system-test accounts |
 | `REGISTER_EMAIL_DOMAIN` | `gmail.com` | Domain used for unique registration-test emails |
+| `PASSWORD_POLICY_ENFORCED` | `false` | Set `true` against a real Firebase project that enforces the uppercase + number password policy; otherwise test 3b is skipped |
 | `FIREBASE_WEB_API_KEY` | _(unset)_ | Optional Firebase Web API key used to delete the account created by `register.cy.js` |
 | `REAL_OLLAMA_TESTS` | `false` | Set `true` to enable `imageAnalysisSystem.cy.js` |
 

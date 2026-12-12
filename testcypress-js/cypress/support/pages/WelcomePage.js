@@ -2,10 +2,11 @@ import BasePage from './BasePage';
 import LoginPage from './LoginPage';
 import HomePage from './HomePage';
 
-const GUEST_BUTTON_TEXT = 'Continue as guest';
-const LOGIN_BUTTON_TEXT = 'Log In';
-const APP_TITLE_TEXT = 'ClimaNuvem';
-const TAGLINE_TEXT = 'Pocket Meteorologist';
+const GUEST_BUTTON = 'welcome-guest-button';
+const LOGIN_BUTTON = 'welcome-login-button';
+const APP_TITLE = 'welcome-title';
+const TAGLINE = 'welcome-tagline';
+const HOME_MARKER = 'home-welcome';
 
 /**
  * Page Object for the Welcome (root) screen — the first page any visitor sees.
@@ -15,28 +16,28 @@ const TAGLINE_TEXT = 'Pocket Meteorologist';
 export default class WelcomePage extends BasePage {
   constructor() {
     super();
-    this.byPartialText(GUEST_BUTTON_TEXT).should('be.visible');
+    this.byTestId(GUEST_BUTTON).should('be.visible');
   }
 
   // ── Assertions ────────────────────────────────────────────────────────────
 
   assertAppTitleVisible() {
-    this.byPartialText(APP_TITLE_TEXT).should('be.visible');
+    this.byTestId(APP_TITLE).should('be.visible');
     return this;
   }
 
   assertTaglineVisible() {
-    this.byPartialText(TAGLINE_TEXT).should('be.visible');
+    this.byTestId(TAGLINE).should('be.visible');
     return this;
   }
 
   assertLoginButtonVisible() {
-    this.byPartialText(LOGIN_BUTTON_TEXT).should('be.visible');
+    this.byTestId(LOGIN_BUTTON).should('be.visible');
     return this;
   }
 
   assertGuestButtonVisible() {
-    this.byPartialText(GUEST_BUTTON_TEXT).should('be.visible');
+    this.byTestId(GUEST_BUTTON).should('be.visible');
     return this;
   }
 
@@ -44,7 +45,7 @@ export default class WelcomePage extends BasePage {
 
   /** Clicks "Log In" and waits for the Login form to appear. */
   clickLoginButton() {
-    this.clickByTextUntil(LOGIN_BUTTON_TEXT, (doc) => doc.querySelector('input') !== null);
+    this.clickTestIdUntil(LOGIN_BUTTON, (doc) => doc.querySelector('input') !== null);
     return new LoginPage();
   }
 
@@ -53,7 +54,7 @@ export default class WelcomePage extends BasePage {
    * and waits for the Home screen to mount.
    */
   clickAnonymousLogin() {
-    this.clickByTextUntil(GUEST_BUTTON_TEXT, (doc) => doc.body.innerText.includes('Welcome!'));
+    this.clickTestIdUntil(GUEST_BUTTON, (doc) => doc.querySelector(`[data-testid="${HOME_MARKER}"]`) !== null);
     return new HomePage();
   }
 }

@@ -16,38 +16,21 @@ import java.util.Set;
  */
 public class LoginPage extends BasePage {
 
-    private static final By EMAIL_INPUT      = inputByPlaceholder("Email address");
-    private static final By PASSWORD_INPUT   = inputByPlaceholder("Password");
-    private static final By FORGOT_PASSWORD  = byPartialText("Forgot your password");
-    private static final By REGISTER_LINK    = byPartialText("Sign Up");
-    private static final By SUBMIT_BUTTONS   = By.xpath(
-            "//*[@role='button' or self::button or @tabindex]"
-                    + "[contains(normalize-space(.),'Log In')]");
-    private static final By GOOGLE_BUTTON    = byPartialText("Google");
-    private static final By HOME_MARKER      = byPartialText("Welcome!");
-    private static final By LOGIN_FEEDBACK   = By.xpath(
-            "//*[contains(translate(normalize-space(.),"
-                    + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ',"
-                    + "'abcdefghijklmnopqrstuvwxyz'), 'error')"
-                    + " or contains(translate(normalize-space(.),"
-                    + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ',"
-                    + "'abcdefghijklmnopqrstuvwxyz'), 'incorrect')"
-                    + " or contains(translate(normalize-space(.),"
-                    + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ',"
-                    + "'abcdefghijklmnopqrstuvwxyz'), 'invalid')"
-                    + " or contains(translate(normalize-space(.),"
-                    + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ',"
-                    + "'abcdefghijklmnopqrstuvwxyz'), 'required')]");
-    private static final By FEEDBACK_ACCEPT  = By.xpath(
-            "//*[@role='button' or self::button or @tabindex]"
-                    + "[contains(normalize-space(.),'Accept')"
-                    + " or contains(normalize-space(.),'OK')]");
+    private static final By EMAIL_INPUT      = testId("login-email-input");
+    private static final By PASSWORD_INPUT   = testId("login-password-input");
+    private static final By FORGOT_PASSWORD  = testId("login-forgot-password-link");
+    private static final By REGISTER_LINK    = testId("login-register-link");
+    private static final By SUBMIT_BUTTONS   = testId("login-submit-button");
+    private static final By GOOGLE_BUTTON    = testId("login-google-button");
+    private static final By HOME_MARKER      = testId("home-welcome");
+    private static final By LOGIN_FEEDBACK   = testId("login-feedback");
+    private static final By FEEDBACK_ACCEPT  = testId("dialog-accept-button");
     private final String frontendUrl;
 
     public LoginPage(WebDriver driver, String frontendUrl) {
         super(driver);
         this.frontendUrl = frontendUrl;
-        wait.until(ExpectedConditions.visibilityOfElementLocated(EMAIL_INPUT));
+        waitVisible(EMAIL_INPUT);
     }
 
     // ── Queries ───────────────────────────────────────────────────────────────

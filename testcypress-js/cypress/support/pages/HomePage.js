@@ -3,10 +3,10 @@ import CapturePage from './CapturePage';
 import ProfilePage from './ProfilePage';
 import WelcomePage from './WelcomePage';
 
-const WELCOME_MESSAGE_TEXT = 'Welcome!';
-const ANALYZE_CARD_TEXT = 'Analyze Image';
-const HISTORY_CARD_TEXT = 'History';
-const LOGOUT_CARD_TEXT = 'Log Out';
+const WELCOME_MESSAGE = 'home-welcome';
+const ANALYZE_CARD = 'home-analyze-card';
+const HISTORY_CARD = 'home-history-card';
+const LOGOUT_CARD = 'home-logout-card';
 
 /**
  * Page Object for the Home screen — shown after a successful login.
@@ -16,29 +16,29 @@ const LOGOUT_CARD_TEXT = 'Log Out';
 export default class HomePage extends BasePage {
   constructor() {
     super();
-    this.byPartialText(WELCOME_MESSAGE_TEXT).should('be.visible');
-    this.byPartialText(ANALYZE_CARD_TEXT).should('be.visible');
+    this.byTestId(WELCOME_MESSAGE).should('be.visible');
+    this.byTestId(ANALYZE_CARD).should('be.visible');
   }
 
   // ── Assertions ────────────────────────────────────────────────────────────
 
   assertWelcomeMessageVisible() {
-    this.byPartialText(WELCOME_MESSAGE_TEXT).should('be.visible');
+    this.byTestId(WELCOME_MESSAGE).should('be.visible');
     return this;
   }
 
   assertAnalyzeCardVisible() {
-    this.byPartialText(ANALYZE_CARD_TEXT).should('be.visible');
+    this.byTestId(ANALYZE_CARD).should('be.visible');
     return this;
   }
 
   assertHistoryCardVisible() {
-    this.byPartialText(HISTORY_CARD_TEXT).should('be.visible');
+    this.byTestId(HISTORY_CARD).should('be.visible');
     return this;
   }
 
   assertLogoutCardVisible() {
-    this.byPartialText(LOGOUT_CARD_TEXT).should('be.visible');
+    this.byTestId(LOGOUT_CARD).should('be.visible');
     return this;
   }
 
@@ -46,7 +46,7 @@ export default class HomePage extends BasePage {
 
   /** Navigates to the Capture screen. */
   clickAnalyzeImage() {
-    this.clickByText(ANALYZE_CARD_TEXT);
+    this.clickTestId(ANALYZE_CARD);
     return new CapturePage();
   }
 
@@ -59,7 +59,7 @@ export default class HomePage extends BasePage {
 
   /** Clicks "Log Out" and waits for the Welcome screen to re-appear. */
   clickLogout() {
-    this.clickByText(LOGOUT_CARD_TEXT);
+    this.clickTestId(LOGOUT_CARD);
     return new WelcomePage();
   }
 }

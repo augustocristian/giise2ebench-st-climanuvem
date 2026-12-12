@@ -52,4 +52,14 @@ public class CancelTests : ApiTestBase
         Assert.That(response.Status, Is.EqualTo(422));
         Assert.That(stored.Json.GetProperty("status").GetString(), Is.EqualTo("analyzing"));
     }
+
+    [Test(Description = "Cancelling without Authorization returns 401 NOT_AUTHENTICATED")]
+    public async Task CancelWithoutAuthorizationReturns401()
+    {
+        var id = await CreateAnalysisAsync("Auth Check City");
+
+        var response = await PatchStatusAsync(AnalysisUrl(id), "cancelled", auth: false);
+
+        AssertProblem(response, 401, "NOT_AUTHENTICATED");
+    }
 }

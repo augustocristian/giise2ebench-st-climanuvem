@@ -13,17 +13,17 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
  */
 public class HomePage extends BasePage {
 
-    private static final By WELCOME_MESSAGE = byPartialText("Welcome!");
-    private static final By ANALYZE_CARD = byPartialText("Analyze Image");
-    private static final By HISTORY_CARD = byPartialText("History");
-    private static final By LOGOUT_CARD = byPartialText("Log Out");
+    private static final By WELCOME_MESSAGE = testId("home-welcome");
+    private static final By ANALYZE_CARD = testId("home-analyze-card");
+    private static final By HISTORY_CARD = testId("home-history-card");
+    private static final By LOGOUT_CARD = testId("home-logout-card");
     private final String frontendUrl;
 
     public HomePage(WebDriver driver, String frontendUrl) {
         super(driver);
         this.frontendUrl = frontendUrl;
-        wait.until(ExpectedConditions.visibilityOfElementLocated(WELCOME_MESSAGE));
-        wait.until(ExpectedConditions.visibilityOfElementLocated(ANALYZE_CARD));
+        waitVisible(WELCOME_MESSAGE);
+        waitVisible(ANALYZE_CARD);
     }
 
     // ── Queries ───────────────────────────────────────────────────────────────

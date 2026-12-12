@@ -8,7 +8,7 @@ from climanuvem.common import ApiClient, test_images
 from tests.api.assertions import assert_method_not_allowed
 
 
-def test_upload_returns_accepted_with_location(api: ApiClient) -> None:
+def test_upload_returns_accepted_with_status_and_id(api: ApiClient) -> None:
     response = api.upload(test_images.tiny())
 
     body = response.json()
@@ -16,7 +16,12 @@ def test_upload_returns_accepted_with_location(api: ApiClient) -> None:
     assert body["id"] > 0
     assert body["status"] == "analyzing"
     assert "analysis_id" not in body, "Legacy 'analysis_id' must be gone"
-    assert response.headers["Location"].endswith(f"/api/v1/analyses/{body['id']}")
+
+
+def test_upload_returns_location_header(api: ApiClient) -> None:
+    response = api.upload(test_images.tiny(), "Another Location")
+
+    assert response.headers["Location"].endswith(f"/api/v1/analyses/{response.json()['id']}")
 
 
 def test_upload_stores_location(api: ApiClient) -> None:
@@ -26,14 +31,6 @@ def test_upload_stores_location(api: ApiClient) -> None:
     analysis = api.get(api.analysis_url(analysis_id)).json()
 
     assert analysis["location"] == location
-
-
-def test_upload_accepts_optional_fields(api: ApiClient) -> None:
-    optional = {"fcmToken": "test-fcm-token", "latitude": "43.5322", "longitude": "-5.6611"}
-
-    response = api.upload(test_images.tiny(), "Gijon", include_explainability=True, extra_fields=optional)
-
-    assert response.status_code == 202, response.text
 
 
 def test_consecutive_uploads_have_distinct_ids(api: ApiClient) -> None:

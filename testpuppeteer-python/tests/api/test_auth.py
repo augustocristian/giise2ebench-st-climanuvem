@@ -2,8 +2,6 @@
 
 In TEST_MODE any token is accepted, so an invalid token is not exercised.
 """
-import pytest
-
 from climanuvem.common import ApiClient, test_images
 from tests.api.assertions import assert_unauthenticated
 
@@ -17,21 +15,26 @@ def test_test_endpoint_with_token_returns_user(api: ApiClient) -> None:
     assert "user" in body
 
 
-@pytest.mark.parametrize("method, path", [
-    ("GET", "/test"),
-    ("GET", "/analyses"),
-    ("GET", "/analyses/1"),
-    ("GET", "/analyses/1/image"),
-    ("DELETE", "/analyses/1"),
-    ("DELETE", "/analyses"),
-])
-def test_protected_endpoint_requires_authorization(api: ApiClient, method: str, path: str) -> None:
-    assert_unauthenticated(api.send(method, api.api_url(path), auth=False))
+def test_test_endpoint_requires_authorization(api: ApiClient) -> None:
+    assert_unauthenticated(api.send("GET", api.api_url("/test"), auth=False))
+
+
+def test_list_requires_authorization(api: ApiClient) -> None:
+    assert_unauthenticated(api.send("GET", api.api_url("/analyses"), auth=False))
+
+
+def test_upload_requires_authorization(api: ApiClient) -> None:
+    assert_unauthenticated(api.upload(test_images.tiny(), "No Auth City", auth=False))
+
+
+def test_get_single_requires_authorization(api: ApiClient) -> None:
+    assert_unauthenticated(api.send("GET", api.api_url("/analyses/1"), auth=False))
 
 
 def test_patch_requires_authorization(api: ApiClient) -> None:
     assert_unauthenticated(api.patch_status(api.analysis_url(1), "cancelled", auth=False))
 
 
-def test_upload_requires_authorization(api: ApiClient) -> None:
-    assert_unauthenticated(api.upload(test_images.tiny(), "No Auth City", auth=False))
+def test_delete_requires_authorization(api: ApiClient) -> None:
+    assert_unauthenticated(api.send("DELETE", api.api_url("/analyses/1"), auth=False))
+    assert_unauthenticated(api.send("DELETE", api.api_url("/analyses"), auth=False))

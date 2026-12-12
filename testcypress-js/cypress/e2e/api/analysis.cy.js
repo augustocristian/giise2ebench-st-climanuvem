@@ -3,7 +3,7 @@
 //   POST /api/v1/analyses — creates an analysis record (202 Accepted)
 // Runs with DISABLE_WORKER=true, so uploaded analyses stay in 'analyzing'
 // status — no Ollama connection required.
-import { uploadImage, createAnalysis, getAuth, analysisUrl } from '../../support/apiClient';
+import { uploadImage, createAnalysis, getAuth, requestAuth, expectAllowIncludes, analysisUrl } from '../../support/apiClient';
 
 describe('API: analysis upload', () => {
   it("returns HTTP 202 with status 'analyzing' and a positive integer id", () => {
@@ -37,6 +37,20 @@ describe('API: analysis upload', () => {
       createAnalysis('Location B').then((id2) => {
         expect(id2).to.not.eq(id1);
       });
+    });
+  });
+
+  it('PUT /api/v1/analyses is not allowed: HTTP 405 with Allow: GET, POST, DELETE', () => {
+    requestAuth('PUT', analysisUrl('')).then((response) =>
+      expectAllowIncludes(response, ['GET', 'POST', 'DELETE'])
+    );
+  });
+
+  it('POST /api/v1/analyses/{id} is not allowed: HTTP 405 with Allow: GET, PATCH, DELETE', () => {
+    createAnalysis('Method Check City').then((analysisId) => {
+      requestAuth('POST', analysisUrl(`/${analysisId}`)).then((response) =>
+        expectAllowIncludes(response, ['GET', 'PATCH', 'DELETE'])
+      );
     });
   });
 });

@@ -1,18 +1,17 @@
 import BasePage from './BasePage';
 import RegisterPage from './RegisterPage';
 import HomePage from './HomePage';
-import { bodyTextContainsAny, hasInvalidRequiredInput, lastVisibleContaining } from '../common/domChecks';
+import { hasInvalidRequiredInput } from '../common/domChecks';
 
-const EMAIL_PLACEHOLDER = 'Email address';
-const PASSWORD_PLACEHOLDER = 'Password';
-const FORGOT_PASSWORD_TEXT = 'Forgot your password';
-const REGISTER_LINK_TEXT = 'Sign Up';
-const SUBMIT_TEXT = 'Log In';
-const GOOGLE_TEXT = 'Google';
-const HOME_MARKER_TEXT = 'Welcome!';
-const INTERACTIVE_SELECTOR = '[role="button"], button, [tabindex]';
-const FEEDBACK_KEYWORDS = ['error', 'incorrect', 'required'];
-const ACCEPT_TEXTS = ['Accept', 'OK'];
+const EMAIL_INPUT = 'login-email-input';
+const PASSWORD_INPUT = 'login-password-input';
+const FORGOT_PASSWORD = 'login-forgot-password-link';
+const REGISTER_LINK = 'login-register-link';
+const SUBMIT_BUTTON = 'login-submit-button';
+const GOOGLE_BUTTON = 'login-google-button';
+const HOME_MARKER = 'home-welcome';
+const LOGIN_FEEDBACK = 'login-feedback';
+const FEEDBACK_ACCEPT = 'dialog-accept-button';
 
 /**
  * Page Object for the Login form. Constructing this object waits until the
@@ -21,67 +20,68 @@ const ACCEPT_TEXTS = ['Accept', 'OK'];
 export default class LoginPage extends BasePage {
   constructor() {
     super();
-    this.byPlaceholder(EMAIL_PLACEHOLDER).should('be.visible');
+    this.byTestId(EMAIL_INPUT).should('be.visible');
   }
 
   // ── Assertions / queries ─────────────────────────────────────────────────
 
   assertEmailInputVisible() {
-    this.byPlaceholder(EMAIL_PLACEHOLDER).should('be.visible');
+    this.byTestId(EMAIL_INPUT).should('be.visible');
     return this;
   }
 
   assertPasswordInputVisible() {
-    this.byPlaceholder(PASSWORD_PLACEHOLDER).should('be.visible');
+    this.byTestId(PASSWORD_INPUT).should('be.visible');
     return this;
   }
 
   assertForgotPasswordVisible() {
-    this.byPartialText(FORGOT_PASSWORD_TEXT).should('be.visible');
+    this.byTestId(FORGOT_PASSWORD).should('be.visible');
     return this;
   }
 
   assertRegisterLinkVisible() {
-    this.byPartialText(REGISTER_LINK_TEXT).should('be.visible');
+    this.byTestId(REGISTER_LINK).should('be.visible');
     return this;
   }
 
   assertGoogleLoginVisible() {
-    this.byPartialText(GOOGLE_TEXT).should('be.visible');
+    this.byTestId(GOOGLE_BUTTON).should('be.visible');
     return this;
   }
 
   assertHomeVisible() {
-    this.byPartialText(HOME_MARKER_TEXT).should('be.visible');
+    this.byTestId(HOME_MARKER).should('be.visible');
     return this;
   }
 
   emailValue() {
-    return this.byPlaceholder(EMAIL_PLACEHOLDER).invoke('val');
+    return this.byTestId(EMAIL_INPUT).invoke('val');
   }
 
   /** Yields (Cypress-chainable) true when a login error or validation feedback is showing. */
   hasLoginErrorOrValidation() {
     return cy.get('body').then(($body) => {
-      return bodyTextContainsAny($body, FEEDBACK_KEYWORDS) || hasInvalidRequiredInput($body[0].ownerDocument);
+      return $body.find(`[data-testid="${LOGIN_FEEDBACK}"]:visible`).length > 0
+        || hasInvalidRequiredInput($body[0].ownerDocument);
     });
   }
 
   // ── Actions ───────────────────────────────────────────────────────────────
 
   enterEmail(email) {
-    this.replaceText(this.byPlaceholder(EMAIL_PLACEHOLDER), email);
+    this.replaceText(this.byTestId(EMAIL_INPUT), email);
     return this;
   }
 
   enterPassword(password) {
-    this.replaceText(this.byPlaceholder(PASSWORD_PLACEHOLDER), password);
+    this.replaceText(this.byTestId(PASSWORD_INPUT), password);
     return this;
   }
 
   /** Submits the email/password login form and stays on this page object. */
   submitLogin() {
-    lastVisibleContaining(INTERACTIVE_SELECTOR, SUBMIT_TEXT).click({ force: true });
+    this.clickTestId(SUBMIT_BUTTON);
     return this;
   }
 
@@ -95,14 +95,15 @@ export default class LoginPage extends BasePage {
   /** Waits until the authenticated Home screen is visible and returns its page object. */
   waitForHome() {
     cy.get('body', { timeout: 30000 }).should(($body) => {
-      const reachedHome = $body.text().includes(HOME_MARKER_TEXT);
-      const failed = bodyTextContainsAny($body, FEEDBACK_KEYWORDS) || hasInvalidRequiredInput($body[0].ownerDocument);
+      const reachedHome = $body.find(`[data-testid="${HOME_MARKER}"]:visible`).length > 0;
+      const failed = $body.find(`[data-testid="${LOGIN_FEEDBACK}"]:visible`).length > 0
+        || hasInvalidRequiredInput($body[0].ownerDocument);
       if (!reachedHome && !failed) {
         throw new Error('Login did not reach Home or show feedback before timeout');
       }
     });
     cy.get('body').then(($body) => {
-      if (!$body.text().includes(HOME_MARKER_TEXT)) {
+      if ($body.find(`[data-testid="${HOME_MARKER}"]`).length === 0) {
         throw new Error('Login did not reach Home before timeout. Check account credentials in ACCOUNTS_FILE.');
       }
     });
@@ -112,8 +113,9 @@ export default class LoginPage extends BasePage {
   /** Waits until the login attempt is rejected by UI validation or an error message. */
   waitForLoginFailure() {
     cy.get('body', { timeout: 30000 }).should(($body) => {
-      const hasFailure = bodyTextContainsAny($body, FEEDBACK_KEYWORDS) || hasInvalidRequiredInput($body[0].ownerDocument);
-      const emailPresent = $body.find(`input[placeholder="${EMAIL_PLACEHOLDER}"]`).length > 0;
+      const hasFailure = $body.find(`[data-testid="${LOGIN_FEEDBACK}"]:visible`).length > 0
+        || hasInvalidRequiredInput($body[0].ownerDocument);
+      const emailPresent = $body.find(`[data-testid="${EMAIL_INPUT}"]`).length > 0;
       if (!(hasFailure && emailPresent)) {
         throw new Error('Login was not rejected before timeout');
       }
@@ -123,12 +125,8 @@ export default class LoginPage extends BasePage {
 
   closeLoginFeedbackIfPresent() {
     cy.get('body').then(($body) => {
-      const candidates = Cypress.$.makeArray($body.find(INTERACTIVE_SELECTOR)).filter((el) =>
-        ACCEPT_TEXTS.some((text) => el.textContent.trim().includes(text))
-      );
-      const visible = [...candidates].reverse().find((el) => Cypress.$(el).is(':visible'));
-      if (visible) {
-        cy.wrap(visible).click({ force: true });
+      if ($body.find(`[data-testid="${FEEDBACK_ACCEPT}"]:visible`).length > 0) {
+        this.clickTestId(FEEDBACK_ACCEPT);
       }
     });
     return this;
@@ -141,7 +139,7 @@ export default class LoginPage extends BasePage {
    */
   clickGoogleLoginStartsProvider() {
     cy.window().then((win) => cy.stub(win, 'open').as('googleProviderWindowOpen'));
-    this.clickByText(GOOGLE_TEXT);
+    this.clickTestId(GOOGLE_BUTTON);
     return cy.get('@googleProviderWindowOpen').then((stub) => {
       if (stub.called) {
         return true;
@@ -164,7 +162,7 @@ export default class LoginPage extends BasePage {
 
   /** Clicks "Don't have an account? Sign Up" and waits for the Register form. */
   clickRegisterLink() {
-    this.clickByText(REGISTER_LINK_TEXT);
+    this.clickTestId(REGISTER_LINK);
     return new RegisterPage();
   }
 }

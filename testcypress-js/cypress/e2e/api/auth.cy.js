@@ -23,18 +23,26 @@ describe('API: auth', () => {
     });
   });
 
-  [
-    ['GET', '', undefined],
-    ['POST', '', undefined],
-    ['DELETE', '', undefined],
-    ['GET', '/1', undefined],
-    ['PATCH', '/1', { status: 'cancelled' }],
-    ['DELETE', '/1', undefined],
-  ].forEach(([method, path, body]) => {
-    it(`${method} /api/v1/analyses${path} without Authorization header returns HTTP 401`, () => {
-      requestNoAuth(method, analysisUrl(path), body).then((response) => {
-        expectProblem(response, 401, 'NOT_AUTHENTICATED');
-      });
-    });
+  it('GET /api/v1/analyses without Authorization header returns HTTP 401', () => {
+    requestNoAuth('GET', analysisUrl('')).then((response) => expectProblem(response, 401, 'NOT_AUTHENTICATED'));
+  });
+
+  it('POST /api/v1/analyses without Authorization header returns HTTP 401', () => {
+    requestNoAuth('POST', analysisUrl('')).then((response) => expectProblem(response, 401, 'NOT_AUTHENTICATED'));
+  });
+
+  it('GET /api/v1/analyses/{id} without Authorization header returns HTTP 401', () => {
+    requestNoAuth('GET', analysisUrl('/1')).then((response) => expectProblem(response, 401, 'NOT_AUTHENTICATED'));
+  });
+
+  it('PATCH /api/v1/analyses/{id} without Authorization header returns HTTP 401', () => {
+    requestNoAuth('PATCH', analysisUrl('/1'), { status: 'cancelled' }).then((response) =>
+      expectProblem(response, 401, 'NOT_AUTHENTICATED')
+    );
+  });
+
+  it('DELETE /api/v1/analyses/{id} and DELETE /api/v1/analyses without Authorization header return HTTP 401', () => {
+    requestNoAuth('DELETE', analysisUrl('/1')).then((response) => expectProblem(response, 401, 'NOT_AUTHENTICATED'));
+    requestNoAuth('DELETE', analysisUrl('')).then((response) => expectProblem(response, 401, 'NOT_AUTHENTICATED'));
   });
 });

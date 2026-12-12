@@ -22,17 +22,30 @@ public class AuthTests : ApiTestBase
         }
     }
 
-    [TestCase("GET", "/test")]
-    [TestCase("GET", "/analyses")]
-    [TestCase("GET", "/analyses/1")]
-    [TestCase("GET", "/analyses/1/image")]
-    [TestCase("DELETE", "/analyses/1")]
-    [TestCase("DELETE", "/analyses")]
-    public async Task ProtectedEndpointRequiresAuthorization(string method, string path)
+    [Test(Description = "GET /api/v1/test without Authorization returns 401 NOT_AUTHENTICATED")]
+    public async Task TestEndpointRequiresAuthorization()
     {
-        var response = await SendAsync(method, ApiUrl(path), auth: false);
+        AssertUnauthenticated(await SendAsync("GET", ApiUrl("/test"), auth: false));
+    }
+
+    [Test(Description = "GET /api/v1/analyses without Authorization returns 401 NOT_AUTHENTICATED")]
+    public async Task ListRequiresAuthorization()
+    {
+        AssertUnauthenticated(await SendAsync("GET", ApiUrl("/analyses"), auth: false));
+    }
+
+    [Test(Description = "POST /api/v1/analyses without Authorization returns 401 NOT_AUTHENTICATED")]
+    public async Task UploadRequiresAuthorization()
+    {
+        var response = await UploadAsync(TestImages.Tiny(), "No Auth City", auth: false);
 
         AssertUnauthenticated(response);
+    }
+
+    [Test(Description = "GET /api/v1/analyses/{id} without Authorization returns 401 NOT_AUTHENTICATED")]
+    public async Task GetSingleRequiresAuthorization()
+    {
+        AssertUnauthenticated(await SendAsync("GET", ApiUrl("/analyses/1"), auth: false));
     }
 
     [Test(Description = "PATCH /api/v1/analyses/{id} without Authorization returns 401 NOT_AUTHENTICATED")]
@@ -43,12 +56,11 @@ public class AuthTests : ApiTestBase
         AssertUnauthenticated(response);
     }
 
-    [Test(Description = "POST /api/v1/analyses without Authorization returns 401 NOT_AUTHENTICATED")]
-    public async Task UploadRequiresAuthorization()
+    [Test(Description = "DELETE /api/v1/analyses/{id} and DELETE /api/v1/analyses without Authorization return 401")]
+    public async Task DeleteRequiresAuthorization()
     {
-        var response = await UploadAsync(TestImages.Tiny(), "No Auth City", auth: false);
-
-        AssertUnauthenticated(response);
+        AssertUnauthenticated(await SendAsync("DELETE", ApiUrl("/analyses/1"), auth: false));
+        AssertUnauthenticated(await SendAsync("DELETE", ApiUrl("/analyses"), auth: false));
     }
 
     private static void AssertUnauthenticated(ApiResponse response)

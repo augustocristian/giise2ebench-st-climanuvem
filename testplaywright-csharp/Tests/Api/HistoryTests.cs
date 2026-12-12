@@ -19,22 +19,41 @@ public class HistoryTests : ApiTestBase
         Assert.That(response.Json.GetArrayLength(), Is.Zero);
     }
 
-    [Test(Description = "An uploaded analysis is listed with all required fields")]
-    public async Task HistoryEntryHasRequiredFields()
+    [Test(Description = "An uploaded analysis is listed in the history")]
+    public async Task HistoryListsUploadedAnalysis()
     {
         var id = await CreateAnalysisAsync("Oviedo, Spain");
 
         var history = await ListAnalysesAsync();
 
         Assert.That(ContainsId(history, id), Is.True);
-        var entry = history[0];
+    }
+
+    [Test(Description = "History entries carry id, status, date, location, imageUrl and results")]
+    public async Task HistoryEntryHasRequiredFields()
+    {
+        await CreateAnalysisAsync("Oviedo, Spain");
+
+        var entry = (await ListAnalysesAsync())[0];
+
         using (Assert.EnterMultipleScope())
         {
             foreach (var field in new[] { "id", "status", "date", "location", "imageUrl", "results" })
             {
                 Assert.That(entry.TryGetProperty(field, out _), Is.True, $"Entry must have '{field}'");
             }
-            var results = entry.GetProperty("results");
+        }
+    }
+
+    [Test(Description = "The results block contains cloudTypes, cloudDetails, forecast and warnings")]
+    public async Task HistoryResultsBlockHasRequiredFields()
+    {
+        await CreateAnalysisAsync("Oviedo, Spain");
+
+        var results = (await ListAnalysesAsync())[0].GetProperty("results");
+
+        using (Assert.EnterMultipleScope())
+        {
             foreach (var field in new[] { "cloudTypes", "cloudDetails", "forecast", "warnings" })
             {
                 Assert.That(results.TryGetProperty(field, out _), Is.True, $"results must have '{field}'");
@@ -90,13 +109,17 @@ public class HistoryTests : ApiTestBase
         }
     }
 
-    [TestCase("?size=0")]
-    [TestCase("?size=101")]
-    [TestCase("?page=-1")]
-    public async Task OutOfRangePaginationReturns422(string query)
+    [Test(Description = "Out-of-range page and size parameters are rejected with 422")]
+    public async Task OutOfRangePaginationReturns422()
     {
-        var response = await GetAsync(AnalysesUrl(query));
+        using (Assert.EnterMultipleScope())
+        {
+            foreach (var query in new[] { "?size=0", "?size=101", "?page=-1" })
+            {
+                var response = await GetAsync(AnalysesUrl(query));
 
-        Assert.That(response.Status, Is.EqualTo(422));
+                Assert.That(response.Status, Is.EqualTo(422), query);
+            }
+        }
     }
 }
