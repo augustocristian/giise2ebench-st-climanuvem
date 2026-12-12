@@ -14,12 +14,12 @@ describe('API: history', () => {
     deleteAllUserData();
   });
 
-  it('returns HTTP 200 with an empty list when the user has no analyses', () => {
+  it('HI-01 returns HTTP 200 with an empty list when the user has no analyses', () => {
     getStatusAuth(analysisUrl('')).should('eq', 200);
     getJsonAuth(analysisUrl('')).should('have.length', 0);
   });
 
-  it('returns HTTP 200 and lists the uploaded analysis', () => {
+  it('HI-02 returns HTTP 200 and lists the uploaded analysis', () => {
     createAnalysis('Oviedo, Spain').then((analysisId) => {
       getJsonAuth(analysisUrl('')).then((history) => {
         expect(history).to.not.be.empty;
@@ -28,7 +28,7 @@ describe('API: history', () => {
     });
   });
 
-  it('returns entries with id, status, date, location, imageUrl, and results', () => {
+  it('HI-03 returns entries with id, status, date, location, imageUrl, and results', () => {
     createAnalysis('Test City');
     getJsonAuth(analysisUrl('')).then((history) => {
       expect(history).to.not.be.empty;
@@ -41,7 +41,7 @@ describe('API: history', () => {
     });
   });
 
-  it('results block contains cloudTypes, cloudDetails, forecast, and warnings', () => {
+  it('HI-04 results block contains cloudTypes, cloudDetails, forecast, and warnings', () => {
     createAnalysis('Results Field City');
     getJsonAuth(analysisUrl('')).then((history) => {
       expect(history).to.not.be.empty;
@@ -52,7 +52,7 @@ describe('API: history', () => {
     });
   });
 
-  it('paginates with page and size and reports the total in X-Total-Count', () => {
+  it('HI-07 paginates with page and size and reports the total in X-Total-Count', () => {
     createAnalysis('Page A');
     createAnalysis('Page B');
     createAnalysis('Page C');
@@ -67,11 +67,11 @@ describe('API: history', () => {
     });
   });
 
-  it('rejects an out-of-range page size with HTTP 422', () => {
+  it('HI-08 rejects an out-of-range page size with HTTP 422', () => {
     getStatusAuth(`${analysisUrl('')}?size=101`).should('eq', 422);
   });
 
-  it('GET /api/v1/analyses/{id} returns HTTP 200 with the analysis', () => {
+  it('HI-05 GET /api/v1/analyses/{id} returns HTTP 200 with the analysis', () => {
     createAnalysis('Single City').then((analysisId) => {
       getAuth(analysisUrl(`/${analysisId}`)).then((response) => {
         expect(response.status).to.eq(200);
@@ -82,7 +82,7 @@ describe('API: history', () => {
     });
   });
 
-  it('GET /api/v1/analyses/{id} returns HTTP 404 ANALYSIS_NOT_FOUND for a non-existent analysis', () => {
+  it('HI-06 GET /api/v1/analyses/{id} returns HTTP 404 ANALYSIS_NOT_FOUND for a non-existent analysis', () => {
     getAuth(analysisUrl(`/${NON_EXISTENT_ID}`)).then((response) =>
       expectProblem(response, 404, 'ANALYSIS_NOT_FOUND')
     );

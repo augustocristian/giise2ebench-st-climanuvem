@@ -23,7 +23,7 @@ public class ImageAnalysisSystemTests : ApiTestBase
         await DeleteAllAnalysesAsync();
     }
 
-    [Test(Description = "BASE - JPG under 5 MB without explainability completes with cloud results")]
+    [Test(Description = "IA-01 BASE - JPG under 5 MB without explainability completes with cloud results")]
     public async Task CloudyJpgCompletesWithCloudResults()
     {
         var completed = await UploadAndWaitAsync(TestImages.Cloudy(), "Base Gallery City", explain: false);
@@ -32,7 +32,7 @@ public class ImageAnalysisSystemTests : ApiTestBase
         Assert.That(cloudTypes.GetArrayLength(), Is.GreaterThan(0), "A cloudy JPG must report at least one cloud type");
     }
 
-    [Test(Description = "2 - Camera-origin JPG is processed like a gallery upload")]
+    [Test(Description = "IA-02 2 - Camera-origin JPG is processed like a gallery upload")]
     public async Task CameraOriginJpgCompletes()
     {
         var completed = await UploadAndWaitAsync(TestImages.Cloudy(), "Camera City", explain: false, filename: "camera-capture.jpg");
@@ -40,7 +40,7 @@ public class ImageAnalysisSystemTests : ApiTestBase
         Assert.That(completed.GetProperty("status").GetString(), Is.EqualTo("completed"));
     }
 
-    [Test(Description = "3 - Upload with no selected file is rejected with 422")]
+    [Test(Description = "IA-03 3 - Upload with no selected file is rejected with 422")]
     public async Task MissingFileIsRejected()
     {
         var response = await UploadAsync(null, "No File City");
@@ -48,7 +48,7 @@ public class ImageAnalysisSystemTests : ApiTestBase
         Assert.That(response.Status, Is.EqualTo(422), response.Text);
     }
 
-    [Test(Description = "4 - Zero-byte image is rejected with 422 IMAGE_EMPTY")]
+    [Test(Description = "IA-04 4 - Zero-byte image is rejected with 422 IMAGE_EMPTY")]
     public async Task ZeroByteImageIsRejected()
     {
         var response = await UploadAsync(Array.Empty<byte>(), "Empty Image City", "empty.jpg", includeExplainability: false);
@@ -56,7 +56,7 @@ public class ImageAnalysisSystemTests : ApiTestBase
         AssertProblem(response, 422, "IMAGE_EMPTY");
     }
 
-    [Test(Description = "5 - Image larger than 5 MB is rejected with 413 IMAGE_TOO_LARGE_MAX_5MB")]
+    [Test(Description = "IA-05 5 - Image larger than 5 MB is rejected with 413 IMAGE_TOO_LARGE_MAX_5MB")]
     public async Task ImageLargerThanFiveMbIsRejected()
     {
         var response = await UploadAsync(TestImages.TooLarge(), "Too Large City", "too-large.jpg", includeExplainability: false);
@@ -64,7 +64,7 @@ public class ImageAnalysisSystemTests : ApiTestBase
         AssertProblem(response, 413, "IMAGE_TOO_LARGE_MAX_5MB");
     }
 
-    [Test(Description = "6 - Non-JPG upload is rejected with 415 INVALID_IMAGE_FORMAT_JPG_ONLY")]
+    [Test(Description = "IA-06 6 - Non-JPG upload is rejected with 415 INVALID_IMAGE_FORMAT_JPG_ONLY")]
     public async Task NonJpgUploadIsRejected()
     {
         var response = await UploadAsync(
@@ -73,7 +73,7 @@ public class ImageAnalysisSystemTests : ApiTestBase
         AssertProblem(response, 415, "INVALID_IMAGE_FORMAT_JPG_ONLY");
     }
 
-    [Test(Description = "7 - Explainability with clouds completes with normalized bounding boxes")]
+    [Test(Description = "IA-07 7 - Explainability with clouds completes with normalized bounding boxes")]
     public async Task ExplainabilityCompletesWithNormalizedBoxes()
     {
         var completed = await UploadAndWaitAsync(TestImages.Cloudy(), "Explainability City", explain: true);
@@ -82,7 +82,7 @@ public class ImageAnalysisSystemTests : ApiTestBase
         Assert.That(HasNormalizedBox(cloudDetails), Is.True, "At least one normalized box must be persisted");
     }
 
-    [Test(Description = "8 - No-cloud JPG without explainability completes without boxes")]
+    [Test(Description = "IA-08 8 - No-cloud JPG without explainability completes without boxes")]
     public async Task ClearSkyCompletesWithoutBoxes()
     {
         var completed = await UploadAndWaitAsync(TestImages.ClearSky(), "Clear Sky City", explain: false);

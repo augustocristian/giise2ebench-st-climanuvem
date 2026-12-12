@@ -36,7 +36,7 @@ async def assert_registration_rejected(
     await register.dismiss_feedback()
 
 
-async def test_valid_account_data_creates_account(
+async def test_rg01_valid_account_data_creates_account(
     register_page: RegisterPage, created_accounts: list[tuple[str, str]], unique_email: Callable[[], str]
 ) -> None:
     """BASE - Valid account data creates the account"""
@@ -48,7 +48,7 @@ async def test_valid_account_data_creates_account(
     await register_page.expect_feedback("Successful registration", "verification email")
 
 
-async def test_username_and_email_validation_errors_are_rejected(
+async def test_rg02_username_and_email_validation_errors_are_rejected(
     register_page: RegisterPage, accounts: TestAccounts, unique_email: Callable[[], str]
 ) -> None:
     """2 - Username and email validation errors are rejected"""
@@ -64,7 +64,7 @@ async def test_username_and_email_validation_errors_are_rejected(
         register_page, VALID_USERNAME_20, existing.email, VALID_PASSWORD, VALID_PASSWORD, EMAIL_IN_USE_MESSAGE)
 
 
-async def test_password_and_confirmation_validation_errors_are_rejected(
+async def test_rg03_password_and_confirmation_validation_errors_are_rejected(
     register_page: RegisterPage, unique_email: Callable[[], str]
 ) -> None:
     """3 - Password and confirmation validation errors are rejected"""
@@ -77,7 +77,7 @@ async def test_password_and_confirmation_validation_errors_are_rejected(
         PASSWORDS_DO_NOT_MATCH_MESSAGE)
 
 
-async def test_username_field_caps_length_at_twenty_characters(register_page: RegisterPage) -> None:
+async def test_rg04_username_field_caps_length_at_twenty_characters(register_page: RegisterPage) -> None:
     """2b - The username field caps its value at 20 characters"""
     assert await register_page.type_username(USERNAME_21) == VALID_USERNAME_20
 
@@ -87,7 +87,7 @@ async def test_username_field_caps_length_at_twenty_characters(register_page: Re
     reason="The Firebase Auth emulator does not enforce password policies; "
            "set PASSWORD_POLICY_ENFORCED=true against a real project.",
 )
-async def test_password_policy_violations_are_rejected(
+async def test_rg05_password_policy_violations_are_rejected(
     register_page: RegisterPage, unique_email: Callable[[], str]
 ) -> None:
     """3b - Passwords without an uppercase letter or a number are rejected"""

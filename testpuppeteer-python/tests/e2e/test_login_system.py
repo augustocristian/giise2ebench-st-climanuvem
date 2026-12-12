@@ -18,18 +18,18 @@ async def assert_login_rejected(login: LoginPage, email: str, password: str, mes
     await login.dismiss_feedback()
 
 
-async def test_guest_login_reaches_home(home_page: HomePage) -> None:
+async def test_lg01_guest_login_reaches_home(home_page: HomePage) -> None:
     """BASE - Guest login reaches Home"""
     assert await home_page.is_welcome_message_visible()
 
 
-async def test_google_login_provider_flow_is_available(login_page: LoginPage) -> None:
+async def test_lg02_google_login_provider_flow_is_available(login_page: LoginPage) -> None:
     """BASE - Google login provider flow is available"""
     assert await login_page.is_google_login_visible()
     assert await login_page.start_google_login(), "Clicking Google login must start the provider flow"
 
 
-async def test_existing_email_with_correct_password_reaches_home(
+async def test_lg03_existing_email_with_correct_password_reaches_home(
     login_page: LoginPage, login_account: TestAccount
 ) -> None:
     """2 - Existing email with correct password reaches Home"""
@@ -37,7 +37,7 @@ async def test_existing_email_with_correct_password_reaches_home(
     assert await home.is_welcome_message_visible()
 
 
-async def test_invalid_email_password_login_attempts_are_rejected(
+async def test_lg04_invalid_email_password_login_attempts_are_rejected(
     login_page: LoginPage, login_account: TestAccount, accounts: TestAccounts
 ) -> None:
     """3 - Invalid email/password login attempts are rejected"""

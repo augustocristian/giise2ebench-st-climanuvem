@@ -52,7 +52,7 @@ maybeDescribe('API: real image-analysis (Ollama)', () => {
     deleteAllUserData();
   });
 
-  it('BASE - Gallery/API JPG under 5 MB without explainability completes with cloud results', () => {
+  it('IA-01 BASE - Gallery/API JPG under 5 MB without explainability completes with cloud results', () => {
     uploadAndAssertAnalyzing('cloudy', 'base-gallery.jpg', 'image/jpeg', 'Base Gallery City', false).then((upload) => {
       waitForCompletedAnalysis(upload.id).then((completed) => {
         expect(completed.results.cloudTypes).to.not.be.empty;
@@ -60,7 +60,7 @@ maybeDescribe('API: real image-analysis (Ollama)', () => {
     });
   });
 
-  it('2 - Camera-origin JPG is processed like a gallery upload', () => {
+  it('IA-02 2 - Camera-origin JPG is processed like a gallery upload', () => {
     uploadAndAssertAnalyzing('cloudy', 'camera-capture.jpg', 'image/jpeg', 'Camera City', false).then((upload) => {
       waitForCompletedAnalysis(upload.id).then((completed) => {
         expect(completed.status).to.eq('completed');
@@ -68,11 +68,11 @@ maybeDescribe('API: real image-analysis (Ollama)', () => {
     });
   });
 
-  it('3 - Upload with no selected file is rejected', () => {
+  it('IA-03 3 - Upload with no selected file is rejected', () => {
     uploadWithoutFile('No File City').its('status').should('eq', 422);
   });
 
-  it('4 - Zero-byte image is rejected', () => {
+  it('IA-04 4 - Zero-byte image is rejected', () => {
     uploadImage({
       imageKind: 'empty',
       filename: 'empty.jpg',
@@ -86,7 +86,7 @@ maybeDescribe('API: real image-analysis (Ollama)', () => {
       });
   });
 
-  it('5 - Image larger than 5 MB is rejected', () => {
+  it('IA-05 5 - Image larger than 5 MB is rejected', () => {
     uploadImage({
       imageKind: 'tooLarge',
       filename: 'too-large.jpg',
@@ -100,7 +100,7 @@ maybeDescribe('API: real image-analysis (Ollama)', () => {
       });
   });
 
-  it('6 - Non-JPG upload is rejected', () => {
+  it('IA-06 6 - Non-JPG upload is rejected', () => {
     uploadImage({
       imageKind: 'nonJpeg',
       filename: 'not-a-jpg.txt',
@@ -114,7 +114,7 @@ maybeDescribe('API: real image-analysis (Ollama)', () => {
       });
   });
 
-  it('7 - Explainability with clouds completes with normalized bounding boxes', () => {
+  it('IA-07 7 - Explainability with clouds completes with normalized bounding boxes', () => {
     uploadAndAssertAnalyzing('cloudy', 'explainability-clouds.jpg', 'image/jpeg', 'Explainability City', true).then(
       (upload) => {
         waitForCompletedAnalysis(upload.id).then((completed) => {
@@ -124,7 +124,7 @@ maybeDescribe('API: real image-analysis (Ollama)', () => {
     );
   });
 
-  it('8 - No-cloud JPG without explainability completes without boxes', () => {
+  it('IA-08 8 - No-cloud JPG without explainability completes without boxes', () => {
     uploadAndAssertAnalyzing('noCloud', 'clear-sky.jpg', 'image/jpeg', 'Clear Sky City', false).then((upload) => {
       waitForCompletedAnalysis(upload.id).then((completed) => {
         expect(isNoCloudCompatible(completed.results)).to.eq(true);

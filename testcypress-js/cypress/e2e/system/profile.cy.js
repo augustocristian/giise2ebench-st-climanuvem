@@ -52,20 +52,20 @@ function username20DifferentFrom(currentUsername) {
 }
 
 describe('Profile system', () => {
-  it('Guest session - theme and language preferences can be selected', () => {
+  it('PS-01 Guest session - theme and language preferences can be selected', () => {
     assertThemeAndLanguagePreferencesSelectable(openGuestProfile());
   });
 
   profileAccounts().forEach((account) => {
     describe(`account: ${account.email}`, () => {
-      it('Authenticated session - delete account opens confirmation and can be cancelled', () => {
+      it('PS-02 Authenticated session - delete account opens confirmation and can be cancelled', () => {
         const profilePage = openAuthenticatedProfile(account).openDeleteAccountDialog();
         profilePage.assertDeleteConfirmVisible();
         profilePage.cancelDeleteAccount();
         profilePage.assertDeleteConfirmGone();
       });
 
-      it('Authenticated session - username length rules are enforced', () => {
+      it('PS-03 Authenticated session - username length rules are enforced', () => {
         const profilePage = openAuthenticatedProfile(account);
 
         profilePage.currentUsername().then((currentUsername) => {
@@ -84,7 +84,7 @@ describe('Profile system', () => {
         profilePage.isSaveButtonEnabled().should('eq', false);
       });
 
-      it('Authenticated session - theme and language preferences can be selected', () => {
+      it('PS-04 Authenticated session - theme and language preferences can be selected', () => {
         assertThemeAndLanguagePreferencesSelectable(openAuthenticatedProfile(account));
       });
     });

@@ -8,7 +8,7 @@ from tests.api.assertions import assert_problem
 JPEG_MAGIC = b"\xff\xd8\xff"
 
 
-def test_owner_gets_jpeg(api: ApiClient) -> None:
+def test_im01_owner_gets_jpeg(api: ApiClient) -> None:
     analysis_id = api.create_analysis(f"Image City {time.time_ns()}")
 
     response = api.get(api.image_url(analysis_id))
@@ -18,21 +18,21 @@ def test_owner_gets_jpeg(api: ApiClient) -> None:
     assert response.content.startswith(JPEG_MAGIC), "JPEG magic bytes"
 
 
-def test_image_requires_authorization(api: ApiClient) -> None:
+def test_im02_image_requires_authorization(api: ApiClient) -> None:
     analysis_id = api.create_analysis("Image Auth City")
 
     assert_problem(api.get(api.image_url(analysis_id), auth=False), 401, "NOT_AUTHENTICATED")
 
 
-def test_image_unknown_id_returns_404(api: ApiClient) -> None:
+def test_im03_image_unknown_id_returns_404(api: ApiClient) -> None:
     assert_problem(api.get(api.image_url(NON_EXISTENT_ID)), 404, "ANALYSIS_NOT_FOUND")
 
 
-def test_uploads_mount_is_gone(api: ApiClient) -> None:
+def test_im04_uploads_mount_is_gone(api: ApiClient) -> None:
     assert api.get("/uploads/anything.jpg", auth=False).status_code == 404
 
 
-def test_image_url_is_relative_path(api: ApiClient) -> None:
+def test_im05_image_url_is_relative_path(api: ApiClient) -> None:
     analysis_id = api.create_analysis("Image Url City")
 
     analysis = api.get(api.analysis_url(analysis_id)).json()

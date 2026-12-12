@@ -22,7 +22,7 @@ class TestApiAnalysis extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("POST /api/v1/analyses returns 'analyzing' status and a positive integer id")
+    @DisplayName("AN-01 POST /api/v1/analyses returns 'analyzing' status and a positive integer id")
     void testUploadImageReturnsAnalyzingStatus() throws IOException {
         ApiResponse response = uploadTestImage("Test Location");
         JsonObject body = response.json();
@@ -40,7 +40,7 @@ class TestApiAnalysis extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("POST /api/v1/analyses returns HTTP 202 and a Location header pointing to the new analysis")
+    @DisplayName("AN-02 POST /api/v1/analyses returns HTTP 202 and a Location header pointing to the new analysis")
     void testUploadImageHttpStatusAndLocation() throws IOException {
         ApiResponse response = uploadTestImage("Another Location");
         int id = response.json().get("id").getAsInt();
@@ -56,7 +56,7 @@ class TestApiAnalysis extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("POST /api/v1/analyses with a custom location stores it on the created analysis")
+    @DisplayName("AN-03 POST /api/v1/analyses with a custom location stores it on the created analysis")
     void testUploadWithCustomLocation() throws IOException {
         String location = "Madrid, Spain " + unique();
         int id = createAnalysis(location);
@@ -68,7 +68,7 @@ class TestApiAnalysis extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("Two consecutive uploads produce distinct analysis IDs")
+    @DisplayName("AN-04 Two consecutive uploads produce distinct analysis IDs")
     void testConsecutiveUploadsHaveDistinctIds() throws IOException {
         int id1 = createAnalysis("Location A");
         int id2 = createAnalysis("Location B");
@@ -77,7 +77,7 @@ class TestApiAnalysis extends BaseApiClass {
 
     @AccessMode(resID = "backend", concurrency = 10, sharing = true, accessMode = "READONLY")
     @Test
-    @DisplayName("PUT /api/v1/analyses returns HTTP 405 with an Allow header")
+    @DisplayName("AN-05 PUT /api/v1/analyses returns HTTP 405 with an Allow header")
     void testUnsupportedMethodOnCollectionReturns405() throws IOException {
         ApiResponse response = requestResponse("PUT", analysesUrl(""), true);
         String allow = response.getHeader("Allow");
@@ -90,7 +90,7 @@ class TestApiAnalysis extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("POST /api/v1/analyses/{id} returns HTTP 405 with an Allow header")
+    @DisplayName("AN-06 POST /api/v1/analyses/{id} returns HTTP 405 with an Allow header")
     void testPostOnSingleAnalysisReturns405() throws IOException {
         int id = createAnalysis("Method Check City");
         ApiResponse response = requestResponse("POST", analysisUrl(id), true);

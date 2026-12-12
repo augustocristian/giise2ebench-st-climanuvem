@@ -21,7 +21,7 @@ class TestApiCancel extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("PATCH /api/v1/analyses/{id} returns HTTP 200 and the updated analysis with status 'cancelled'")
+    @DisplayName("CC-01 PATCH /api/v1/analyses/{id} returns HTTP 200 and the updated analysis with status 'cancelled'")
     void testCancelAnalysisReturns200() throws IOException {
         int analysisId = createAnalysis("Cancel Me City");
 
@@ -38,7 +38,7 @@ class TestApiCancel extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("PATCH /api/v1/analyses/{id} returns 409 ANALYSIS_NOT_CANCELLABLE when already cancelled")
+    @DisplayName("CC-02 PATCH /api/v1/analyses/{id} returns 409 ANALYSIS_NOT_CANCELLABLE when already cancelled")
     void testCancelAlreadyCancelledReturns409() throws IOException {
         int analysisId = createAnalysis("Double Cancel City");
 
@@ -49,14 +49,14 @@ class TestApiCancel extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("PATCH /api/v1/analyses/{id} returns 404 ANALYSIS_NOT_FOUND for a non-existent analysis")
+    @DisplayName("CC-03 PATCH /api/v1/analyses/{id} returns 404 ANALYSIS_NOT_FOUND for a non-existent analysis")
     void testCancelNonExistentAnalysisReturns404() throws IOException {
         assertProblem(cancelAnalysis(Integer.MAX_VALUE), 404, "ANALYSIS_NOT_FOUND");
     }
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("PATCH /api/v1/analyses/{id} with a status other than 'cancelled' returns HTTP 422")
+    @DisplayName("CC-04 PATCH /api/v1/analyses/{id} with a status other than 'cancelled' returns HTTP 422")
     void testPatchWithInvalidStatusReturns422() throws IOException {
         int analysisId = createAnalysis("Bad Status City");
 
@@ -71,7 +71,7 @@ class TestApiCancel extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("PATCH /api/v1/analyses/{id} without Authorization header returns HTTP 401")
+    @DisplayName("CC-05 PATCH /api/v1/analyses/{id} without Authorization header returns HTTP 401")
     void testCancelRequiresAuth() throws IOException {
         int analysisId = createAnalysis("Auth Check City");
         ApiResponse response = patchStatusResponse(analysisUrl(analysisId), "cancelled", false);

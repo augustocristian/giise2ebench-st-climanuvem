@@ -17,7 +17,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 class TestLoginSystem extends BaseLoggedClass {
 
     @Test
-    @DisplayName("BASE - Guest login reaches Home")
+    @DisplayName("LG-01 BASE - Guest login reaches Home")
     void guestLoginReachesHome() {
         HomePage guestHomePage = loginAsGuest();
         Assertions.assertTrue(
@@ -26,7 +26,7 @@ class TestLoginSystem extends BaseLoggedClass {
     }
 
     @Test
-    @DisplayName("BASE - Google login provider flow is available")
+    @DisplayName("LG-02 BASE - Google login provider flow is available")
     void googleLoginProviderFlowIsAvailable() {
         LoginPage loginPage = onWelcomePage().clickLoginButton();
 
@@ -42,7 +42,7 @@ class TestLoginSystem extends BaseLoggedClass {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("loginAccounts")
-    @DisplayName("2 - Existing email with correct password reaches Home")
+    @DisplayName("LG-03 2 - Existing email with correct password reaches Home")
     void existingEmailWithCorrectPasswordReachesHome(TestAccount account) {
         HomePage emailHomePage = onWelcomePage()
                 .clickLoginButton()
@@ -55,7 +55,7 @@ class TestLoginSystem extends BaseLoggedClass {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("loginAccounts")
-    @DisplayName("3 - Invalid email/password login attempts are rejected")
+    @DisplayName("LG-04 3 - Invalid email/password login attempts are rejected")
     void invalidEmailPasswordLoginAttemptsAreRejected(TestAccount account) {
         TestAccount unknown = unknownAccount();
         LoginPage loginPage = onWelcomePage().clickLoginButton();

@@ -7,7 +7,7 @@ namespace PlaywrightStClimanuvem.Tests.Api;
 [TestFixture]
 public class ImageTests : ApiTestBase
 {
-    [Test(Description = "The owner gets the stored JPEG (image/jpeg, bytes start FF D8 FF)")]
+    [Test(Description = "IM-01 The owner gets the stored JPEG (image/jpeg, bytes start FF D8 FF)")]
     public async Task OwnerGetsJpeg()
     {
         var id = await CreateAnalysisAsync($"Image City {Unique()}");
@@ -22,7 +22,7 @@ public class ImageTests : ApiTestBase
         }
     }
 
-    [Test(Description = "The image endpoint without Authorization returns 401 NOT_AUTHENTICATED")]
+    [Test(Description = "IM-02 The image endpoint without Authorization returns 401 NOT_AUTHENTICATED")]
     public async Task ImageRequiresAuthorization()
     {
         var id = await CreateAnalysisAsync("Image Auth City");
@@ -32,7 +32,7 @@ public class ImageTests : ApiTestBase
         AssertProblem(response, 401, "NOT_AUTHENTICATED");
     }
 
-    [Test(Description = "The image of an unknown analysis returns 404 ANALYSIS_NOT_FOUND")]
+    [Test(Description = "IM-03 The image of an unknown analysis returns 404 ANALYSIS_NOT_FOUND")]
     public async Task ImageUnknownIdReturns404()
     {
         var response = await GetAsync(AnalysisImageUrl(NonExistentId));
@@ -40,7 +40,7 @@ public class ImageTests : ApiTestBase
         AssertProblem(response, 404, "ANALYSIS_NOT_FOUND");
     }
 
-    [Test(Description = "The public /uploads static mount no longer exists")]
+    [Test(Description = "IM-04 The public /uploads static mount no longer exists")]
     public async Task UploadsMountIsGone()
     {
         var response = await GetAsync("/uploads/anything.jpg", auth: false);
@@ -48,7 +48,7 @@ public class ImageTests : ApiTestBase
         Assert.That(response.Status, Is.EqualTo(404));
     }
 
-    [Test(Description = "imageUrl of an analysis is the relative /api/v1/analyses/{id}/image path")]
+    [Test(Description = "IM-05 imageUrl of an analysis is the relative /api/v1/analyses/{id}/image path")]
     public async Task ImageUrlIsRelativePath()
     {
         var id = await CreateAnalysisAsync("Image Url City");

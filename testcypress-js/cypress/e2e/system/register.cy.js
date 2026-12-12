@@ -27,7 +27,7 @@ function assertRegistrationRejected(username, email, password, confirmPassword) 
 }
 
 describe('Register system', () => {
-  it('BASE - Valid account data creates the account', () => {
+  it('RG-01 BASE - Valid account data creates the account', () => {
     const email = uniqueRegisterEmail();
 
     const registerPage = openRegisterPage()
@@ -38,7 +38,7 @@ describe('Register system', () => {
     deleteFirebaseAccountIfConfigured(email, VALID_PASSWORD);
   });
 
-  it('2 - Username and email validation errors are rejected', () => {
+  it('RG-02 2 - Username and email validation errors are rejected', () => {
     const existingAccount = loginAccount();
 
     // Empty username
@@ -51,7 +51,7 @@ describe('Register system', () => {
     assertRegistrationRejected(VALID_USERNAME_20, existingAccount.email, VALID_PASSWORD, VALID_PASSWORD);
   });
 
-  it('3 - Password and confirmation validation errors are rejected', () => {
+  it('RG-03 3 - Password and confirmation validation errors are rejected', () => {
     // Empty password
     assertRegistrationRejected(VALID_USERNAME_20, uniqueRegisterEmail(), '', '');
     // Five-character password
@@ -60,11 +60,11 @@ describe('Register system', () => {
     assertRegistrationRejected(VALID_USERNAME_20, uniqueRegisterEmail(), VALID_PASSWORD, DIFFERENT_CONFIRM_PASSWORD);
   });
 
-  it('2b - The username field caps its value at 20 characters', () => {
+  it('RG-04 2b - The username field caps its value at 20 characters', () => {
     openRegisterPage().enterUsername(USERNAME_21).getUsernameValue().should('have.length', VALID_USERNAME_20.length);
   });
 
-  it('3b - Passwords without an uppercase letter or a number are rejected', function () {
+  it('RG-05 3b - Passwords without an uppercase letter or a number are rejected', function () {
     if (!Cypress.env('PASSWORD_POLICY_ENFORCED')) {
       // The Firebase Auth emulator does not enforce password policies; set PASSWORD_POLICY_ENFORCED=true against a real project.
       this.skip();

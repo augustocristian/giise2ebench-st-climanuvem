@@ -31,7 +31,7 @@ class TestApiHistory extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READONLY")
     @Test
-    @DisplayName("GET /api/v1/analyses returns HTTP 200 with an empty list when the user has no analyses")
+    @DisplayName("HI-01 GET /api/v1/analyses returns HTTP 200 with an empty list when the user has no analyses")
     void testHistoryInitiallyEmpty() throws IOException {
         deleteAllUserData();
 
@@ -44,7 +44,7 @@ class TestApiHistory extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("GET /api/v1/analyses returns HTTP 200 and lists the uploaded analysis")
+    @DisplayName("HI-02 GET /api/v1/analyses returns HTTP 200 and lists the uploaded analysis")
     void testHistoryAfterUploadContainsEntry() throws IOException {
         int analysisId = createAnalysis("Oviedo, Spain");
 
@@ -57,7 +57,7 @@ class TestApiHistory extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("GET /api/v1/analyses returns entries with id, status, date, location, imageUrl, and results")
+    @DisplayName("HI-03 GET /api/v1/analyses returns entries with id, status, date, location, imageUrl, and results")
     void testHistoryEntryHasRequiredFields() throws IOException {
         createAnalysis("Test City");
 
@@ -77,7 +77,7 @@ class TestApiHistory extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("GET /api/v1/analyses results block contains cloudTypes, cloudDetails, forecast, and warnings")
+    @DisplayName("HI-04 GET /api/v1/analyses results block contains cloudTypes, cloudDetails, forecast, and warnings")
     void testHistoryResultsBlockHasRequiredFields() throws IOException {
         createAnalysis("Results Field City");
 
@@ -95,7 +95,7 @@ class TestApiHistory extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("GET /api/v1/analyses/{id} returns HTTP 200 with the analysis object")
+    @DisplayName("HI-05 GET /api/v1/analyses/{id} returns HTTP 200 with the analysis object")
     void testGetSingleAnalysisReturns200() throws IOException {
         int analysisId = createAnalysis("Single Get City");
 
@@ -116,14 +116,14 @@ class TestApiHistory extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READONLY")
     @Test
-    @DisplayName("GET /api/v1/analyses/{id} returns 404 ANALYSIS_NOT_FOUND for a non-existent analysis")
+    @DisplayName("HI-06 GET /api/v1/analyses/{id} returns 404 ANALYSIS_NOT_FOUND for a non-existent analysis")
     void testGetSingleNonExistentReturns404() throws IOException {
         assertProblem(getResponseAuth(analysisUrl(Integer.MAX_VALUE)), 404, "ANALYSIS_NOT_FOUND");
     }
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("GET /api/v1/analyses supports page/size pagination and the X-Total-Count header")
+    @DisplayName("HI-07 GET /api/v1/analyses supports page/size pagination and the X-Total-Count header")
     void testHistoryPaginationAndTotalCount() throws IOException {
         deleteAllUserData();
         int first = createAnalysis("Page City 1");
@@ -150,7 +150,7 @@ class TestApiHistory extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READONLY")
     @Test
-    @DisplayName("GET /api/v1/analyses rejects out-of-range pagination parameters with HTTP 422")
+    @DisplayName("HI-08 GET /api/v1/analyses rejects out-of-range pagination parameters with HTTP 422")
     void testHistoryInvalidPaginationReturns422() throws IOException {
         Assertions.assertAll(
                 () -> Assertions.assertEquals(422, getStatusAuth(analysesUrl("?size=0")), "size=0"),

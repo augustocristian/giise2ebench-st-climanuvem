@@ -63,14 +63,14 @@ async def assert_theme_and_language_preferences_selectable(profile: ProfilePage)
         await profile.expect_stored_language(language)
 
 
-async def test_guest_session_theme_and_language_preferences_can_be_selected(guest_profile: ProfilePage) -> None:
+async def test_ps01_guest_session_theme_and_language_preferences_can_be_selected(guest_profile: ProfilePage) -> None:
     """Guest session - theme and language preferences can be selected"""
     # The guest profile shows no account email.
     assert "@" not in await guest_profile.displayed_email()
     await assert_theme_and_language_preferences_selectable(guest_profile)
 
 
-async def test_authenticated_delete_account_shows_confirmation_and_can_be_cancelled(
+async def test_ps02_authenticated_delete_account_shows_confirmation_and_can_be_cancelled(
     authenticated_profile: ProfilePage, profile_account: TestAccount,
 ) -> None:
     """Authenticated session - delete account opens confirmation and can be cancelled"""
@@ -82,7 +82,7 @@ async def test_authenticated_delete_account_shows_confirmation_and_can_be_cancel
     await authenticated_profile.cancel_delete_account()
 
 
-async def test_authenticated_username_length_rules_are_enforced(authenticated_profile: ProfilePage) -> None:
+async def test_ps03_authenticated_username_length_rules_are_enforced(authenticated_profile: ProfilePage) -> None:
     """Authenticated session - username length rules are enforced"""
     current_username = await authenticated_profile.current_username()
     await authenticated_profile.save_username(USERNAME_20_B if current_username == USERNAME_20_A else USERNAME_20_A)
@@ -96,7 +96,7 @@ async def test_authenticated_username_length_rules_are_enforced(authenticated_pr
         await authenticated_profile.expect_save_disabled()
 
 
-async def test_authenticated_theme_and_language_preferences_can_be_selected(
+async def test_ps04_authenticated_theme_and_language_preferences_can_be_selected(
     authenticated_profile: ProfilePage,
 ) -> None:
     """Authenticated session - theme and language preferences can be selected"""

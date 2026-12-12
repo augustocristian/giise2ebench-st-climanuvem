@@ -6,7 +6,7 @@ from climanuvem.common import ApiClient, test_images
 from tests.api.assertions import assert_unauthenticated
 
 
-def test_test_endpoint_with_token_returns_user(api: ApiClient) -> None:
+def test_au02_test_endpoint_with_token_returns_user(api: ApiClient) -> None:
     response = api.get(api.api_url("/test"))
 
     assert response.status_code == 200
@@ -15,26 +15,26 @@ def test_test_endpoint_with_token_returns_user(api: ApiClient) -> None:
     assert "user" in body
 
 
-def test_test_endpoint_requires_authorization(api: ApiClient) -> None:
+def test_au01_test_endpoint_requires_authorization(api: ApiClient) -> None:
     assert_unauthenticated(api.send("GET", api.api_url("/test"), auth=False))
 
 
-def test_list_requires_authorization(api: ApiClient) -> None:
+def test_au03_list_requires_authorization(api: ApiClient) -> None:
     assert_unauthenticated(api.send("GET", api.api_url("/analyses"), auth=False))
 
 
-def test_upload_requires_authorization(api: ApiClient) -> None:
+def test_au04_upload_requires_authorization(api: ApiClient) -> None:
     assert_unauthenticated(api.upload(test_images.tiny(), "No Auth City", auth=False))
 
 
-def test_get_single_requires_authorization(api: ApiClient) -> None:
+def test_au05_get_single_requires_authorization(api: ApiClient) -> None:
     assert_unauthenticated(api.send("GET", api.api_url("/analyses/1"), auth=False))
 
 
-def test_patch_requires_authorization(api: ApiClient) -> None:
+def test_au06_patch_requires_authorization(api: ApiClient) -> None:
     assert_unauthenticated(api.patch_status(api.analysis_url(1), "cancelled", auth=False))
 
 
-def test_delete_requires_authorization(api: ApiClient) -> None:
+def test_au07_delete_requires_authorization(api: ApiClient) -> None:
     assert_unauthenticated(api.send("DELETE", api.api_url("/analyses/1"), auth=False))
     assert_unauthenticated(api.send("DELETE", api.api_url("/analyses"), auth=False))

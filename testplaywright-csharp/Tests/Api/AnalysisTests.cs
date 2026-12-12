@@ -9,7 +9,7 @@ namespace PlaywrightStClimanuvem.Tests.Api;
 [TestFixture]
 public class AnalysisTests : ApiTestBase
 {
-    [Test(Description = "Upload returns 202 with status 'analyzing' and a positive integer id")]
+    [Test(Description = "AN-01 Upload returns 202 with status 'analyzing' and a positive integer id")]
     public async Task UploadReturnsAcceptedWithStatusAndId()
     {
         var response = await UploadAsync(TestImages.Tiny());
@@ -24,7 +24,7 @@ public class AnalysisTests : ApiTestBase
         }
     }
 
-    [Test(Description = "Upload returns a Location header pointing at the new analysis")]
+    [Test(Description = "AN-02 Upload returns a Location header pointing at the new analysis")]
     public async Task UploadReturnsLocationHeader()
     {
         var response = await UploadAsync(TestImages.Tiny(), "Another Location");
@@ -33,7 +33,7 @@ public class AnalysisTests : ApiTestBase
         Assert.That(response.Header("Location"), Does.EndWith($"/api/v1/analyses/{id}"));
     }
 
-    [Test(Description = "The location sent in the upload is stored on the created analysis")]
+    [Test(Description = "AN-03 The location sent in the upload is stored on the created analysis")]
     public async Task UploadStoresLocation()
     {
         var location = $"Madrid, Spain {Unique()}";
@@ -44,7 +44,7 @@ public class AnalysisTests : ApiTestBase
         Assert.That(analysis.Json.GetProperty("location").GetString(), Is.EqualTo(location));
     }
 
-    [Test(Description = "Two consecutive uploads produce distinct ids")]
+    [Test(Description = "AN-04 Two consecutive uploads produce distinct ids")]
     public async Task ConsecutiveUploadsHaveDistinctIds()
     {
         var first = await CreateAnalysisAsync("Location A");
@@ -53,7 +53,7 @@ public class AnalysisTests : ApiTestBase
         Assert.That(second, Is.Not.EqualTo(first));
     }
 
-    [Test(Description = "PUT /api/v1/analyses returns 405 and an Allow header with GET, POST, DELETE")]
+    [Test(Description = "AN-05 PUT /api/v1/analyses returns 405 and an Allow header with GET, POST, DELETE")]
     public async Task UnsupportedMethodOnCollectionReturns405()
     {
         var response = await SendAsync("PUT", AnalysesUrl());
@@ -61,7 +61,7 @@ public class AnalysisTests : ApiTestBase
         AssertMethodNotAllowed(response, "GET", "POST", "DELETE");
     }
 
-    [Test(Description = "POST /api/v1/analyses/{id} returns 405 and an Allow header with GET, PATCH, DELETE")]
+    [Test(Description = "AN-06 POST /api/v1/analyses/{id} returns 405 and an Allow header with GET, PATCH, DELETE")]
     public async Task PostOnSingleAnalysisReturns405()
     {
         var id = await CreateAnalysisAsync("Method Check City");

@@ -11,12 +11,12 @@ function assertLoginRejected(loginPage, email, password) {
 }
 
 describe('Login system', () => {
-  it('BASE - Guest login reaches Home', () => {
+  it('LG-01 BASE - Guest login reaches Home', () => {
     const home = loginAsGuest();
     home.assertWelcomeMessageVisible();
   });
 
-  it('BASE - Google login provider flow is available', () => {
+  it('LG-02 BASE - Google login provider flow is available', () => {
     const login = onWelcomePage().clickLoginButton();
     login.assertGoogleLoginVisible();
     login.clickGoogleLoginStartsProvider().should('eq', true);
@@ -24,12 +24,12 @@ describe('Login system', () => {
 
   loginAccounts().forEach((account) => {
     describe(`account: ${account.email}`, () => {
-      it('2 - Existing email with correct password reaches Home', () => {
+      it('LG-03 2 - Existing email with correct password reaches Home', () => {
         const home = onWelcomePage().clickLoginButton().login(account.email, account.password).waitForHome();
         home.assertWelcomeMessageVisible();
       });
 
-      it('3 - Invalid email/password login attempts are rejected', () => {
+      it('LG-04 3 - Invalid email/password login attempts are rejected', () => {
         const unknown = unknownAccount();
         const loginPage = onWelcomePage().clickLoginButton();
 

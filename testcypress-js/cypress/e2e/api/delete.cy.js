@@ -7,7 +7,7 @@ import { createAnalysis, deleteAuth, deleteAllUserData, getJsonAuth, getAuth, ex
 const NON_EXISTENT_ID = 2147483647; // Integer.MAX_VALUE, mirroring the Java fixture
 
 describe('API: delete', () => {
-  it('DELETE /api/v1/analyses/{id} returns HTTP 204 with no body and the analysis disappears', () => {
+  it('DL-01 DELETE /api/v1/analyses/{id} returns HTTP 204 with no body and the analysis disappears', () => {
     createAnalysis('Delete Me City').then((analysisId) => {
       deleteAuth(analysisUrl(`/${analysisId}`)).then((response) => {
         expect(response.status).to.eq(204);
@@ -20,13 +20,13 @@ describe('API: delete', () => {
     });
   });
 
-  it('DELETE /api/v1/analyses/{id} returns HTTP 404 ANALYSIS_NOT_FOUND when the analysis does not exist', () => {
+  it('DL-02 DELETE /api/v1/analyses/{id} returns HTTP 404 ANALYSIS_NOT_FOUND when the analysis does not exist', () => {
     deleteAuth(analysisUrl(`/${NON_EXISTENT_ID}`)).then((response) =>
       expectProblem(response, 404, 'ANALYSIS_NOT_FOUND')
     );
   });
 
-  it("DELETE /api/v1/analyses returns HTTP 204 with no body and clears the user's entire history", () => {
+  it("DL-03 DELETE /api/v1/analyses returns HTTP 204 with no body and clears the user's entire history", () => {
     createAnalysis('Bulk Delete A');
     createAnalysis('Bulk Delete B');
     deleteAuth(analysisUrl('')).then((response) => {
@@ -36,7 +36,7 @@ describe('API: delete', () => {
     getJsonAuth(analysisUrl('')).should('have.length', 0);
   });
 
-  it('DELETE /api/v1/analyses returns HTTP 204 even when the user has no data', () => {
+  it('DL-04 DELETE /api/v1/analyses returns HTTP 204 even when the user has no data', () => {
     deleteAllUserData();
     deleteAllUserData().should('eq', 204);
   });

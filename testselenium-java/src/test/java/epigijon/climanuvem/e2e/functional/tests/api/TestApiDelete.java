@@ -20,7 +20,7 @@ class TestApiDelete extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("DELETE /api/v1/analyses/{id} returns HTTP 204 with no body and the analysis disappears")
+    @DisplayName("DL-01 DELETE /api/v1/analyses/{id} returns HTTP 204 with no body and the analysis disappears")
     void testDeleteSingleAnalysisReturns204() throws IOException {
         int analysisId = createAnalysis("Delete Me City");
 
@@ -41,14 +41,14 @@ class TestApiDelete extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("DELETE /api/v1/analyses/{id} returns 404 ANALYSIS_NOT_FOUND when the analysis does not exist")
+    @DisplayName("DL-02 DELETE /api/v1/analyses/{id} returns 404 ANALYSIS_NOT_FOUND when the analysis does not exist")
     void testDeleteNonExistentAnalysisReturns404() throws IOException {
         assertProblem(deleteResponse(analysisUrl(Integer.MAX_VALUE), true), 404, "ANALYSIS_NOT_FOUND");
     }
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("DELETE /api/v1/analyses returns HTTP 204 and clears the user's entire history")
+    @DisplayName("DL-03 DELETE /api/v1/analyses returns HTTP 204 and clears the user's entire history")
     void testDeleteCollectionClearsHistory() throws IOException {
         createAnalysis("Bulk Delete A");
         createAnalysis("Bulk Delete B");
@@ -66,7 +66,7 @@ class TestApiDelete extends BaseApiClass {
 
     @AccessMode(resID = "analysis", concurrency = 1, sharing = false, accessMode = "READWRITE")
     @Test
-    @DisplayName("DELETE /api/v1/analyses returns HTTP 204 even when the user has no data")
+    @DisplayName("DL-04 DELETE /api/v1/analyses returns HTTP 204 even when the user has no data")
     void testDeleteCollectionWhenEmptyReturns204() throws IOException {
         deleteAllUserData();
         int status = deleteStatusAuth(analysesUrl(""));

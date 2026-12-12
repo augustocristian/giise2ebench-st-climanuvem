@@ -10,7 +10,7 @@ public class HistoryTests : ApiTestBase
     [SetUp]
     public async Task CleanUpUserData() => await DeleteAllAnalysesAsync();
 
-    [Test(Description = "The list is empty for a user without analyses")]
+    [Test(Description = "HI-01 The list is empty for a user without analyses")]
     public async Task HistoryInitiallyEmpty()
     {
         var response = await GetAsync(AnalysesUrl());
@@ -19,7 +19,7 @@ public class HistoryTests : ApiTestBase
         Assert.That(response.Json.GetArrayLength(), Is.Zero);
     }
 
-    [Test(Description = "An uploaded analysis is listed in the history")]
+    [Test(Description = "HI-02 An uploaded analysis is listed in the history")]
     public async Task HistoryListsUploadedAnalysis()
     {
         var id = await CreateAnalysisAsync("Oviedo, Spain");
@@ -29,7 +29,7 @@ public class HistoryTests : ApiTestBase
         Assert.That(ContainsId(history, id), Is.True);
     }
 
-    [Test(Description = "History entries carry id, status, date, location, imageUrl and results")]
+    [Test(Description = "HI-03 History entries carry id, status, date, location, imageUrl and results")]
     public async Task HistoryEntryHasRequiredFields()
     {
         await CreateAnalysisAsync("Oviedo, Spain");
@@ -45,7 +45,7 @@ public class HistoryTests : ApiTestBase
         }
     }
 
-    [Test(Description = "The results block contains cloudTypes, cloudDetails, forecast and warnings")]
+    [Test(Description = "HI-04 The results block contains cloudTypes, cloudDetails, forecast and warnings")]
     public async Task HistoryResultsBlockHasRequiredFields()
     {
         await CreateAnalysisAsync("Oviedo, Spain");
@@ -61,7 +61,7 @@ public class HistoryTests : ApiTestBase
         }
     }
 
-    [Test(Description = "GET /analyses/{id} returns 200 with the analysis object")]
+    [Test(Description = "HI-05 GET /analyses/{id} returns 200 with the analysis object")]
     public async Task GetSingleReturnsAnalysis()
     {
         var id = await CreateAnalysisAsync("Single Get City");
@@ -81,7 +81,7 @@ public class HistoryTests : ApiTestBase
         }
     }
 
-    [Test(Description = "GET /analyses/{id} for an unknown id returns 404 ANALYSIS_NOT_FOUND")]
+    [Test(Description = "HI-06 GET /analyses/{id} for an unknown id returns 404 ANALYSIS_NOT_FOUND")]
     public async Task GetSingleUnknownReturns404()
     {
         var response = await GetAsync(AnalysisUrl(NonExistentId));
@@ -89,7 +89,7 @@ public class HistoryTests : ApiTestBase
         AssertProblem(response, 404, "ANALYSIS_NOT_FOUND");
     }
 
-    [Test(Description = "page/size pagination returns newest first and X-Total-Count carries the total")]
+    [Test(Description = "HI-07 page/size pagination returns newest first and X-Total-Count carries the total")]
     public async Task PaginationAndTotalCount()
     {
         var first = await CreateAnalysisAsync("Page City 1");
@@ -109,7 +109,7 @@ public class HistoryTests : ApiTestBase
         }
     }
 
-    [Test(Description = "Out-of-range page and size parameters are rejected with 422")]
+    [Test(Description = "HI-08 Out-of-range page and size parameters are rejected with 422")]
     public async Task OutOfRangePaginationReturns422()
     {
         using (Assert.EnterMultipleScope())

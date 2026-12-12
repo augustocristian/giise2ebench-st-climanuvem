@@ -14,32 +14,32 @@ ENTRY_FIELDS = {"id", "status", "date", "location", "imageUrl", "results"}
 RESULT_FIELDS = {"cloudTypes", "cloudDetails", "forecast", "warnings"}
 
 
-def test_history_initially_empty(api: ApiClient) -> None:
+def test_hi01_history_initially_empty(api: ApiClient) -> None:
     response = api.get(api.analyses_url())
 
     assert response.status_code == 200
     assert response.json() == []
 
 
-def test_history_lists_uploaded_analysis(api: ApiClient) -> None:
+def test_hi02_history_lists_uploaded_analysis(api: ApiClient) -> None:
     analysis_id = api.create_analysis("Oviedo, Spain")
 
     assert analysis_id in [entry["id"] for entry in api.list_analyses()]
 
 
-def test_history_entry_has_required_fields(api: ApiClient) -> None:
+def test_hi03_history_entry_has_required_fields(api: ApiClient) -> None:
     api.create_analysis("Oviedo, Spain")
 
     assert ENTRY_FIELDS <= api.list_analyses()[0].keys()
 
 
-def test_history_results_block_has_required_fields(api: ApiClient) -> None:
+def test_hi04_history_results_block_has_required_fields(api: ApiClient) -> None:
     api.create_analysis("Oviedo, Spain")
 
     assert RESULT_FIELDS <= api.list_analyses()[0]["results"].keys()
 
 
-def test_get_single_returns_analysis(api: ApiClient) -> None:
+def test_hi05_get_single_returns_analysis(api: ApiClient) -> None:
     analysis_id = api.create_analysis("Single Get City")
 
     response = api.get(api.analysis_url(analysis_id))
@@ -54,11 +54,11 @@ def test_get_single_returns_analysis(api: ApiClient) -> None:
     assert analysis["date"].endswith("Z"), "ISO-8601 UTC timestamp"
 
 
-def test_get_single_unknown_returns_404(api: ApiClient) -> None:
+def test_hi06_get_single_unknown_returns_404(api: ApiClient) -> None:
     assert_problem(api.get(api.analysis_url(NON_EXISTENT_ID)), 404, "ANALYSIS_NOT_FOUND")
 
 
-def test_pagination_returns_newest_first_and_total_count(api: ApiClient) -> None:
+def test_hi07_pagination_returns_newest_first_and_total_count(api: ApiClient) -> None:
     first, second, third = (api.create_analysis(f"Page City {n}") for n in (1, 2, 3))
 
     page0 = api.get(api.analyses_url("?page=0&size=2"))
@@ -69,6 +69,6 @@ def test_pagination_returns_newest_first_and_total_count(api: ApiClient) -> None
     assert [entry["id"] for entry in page1.json()] == [first], "Second page holds the remainder"
 
 
-def test_out_of_range_pagination_returns_422(api: ApiClient) -> None:
+def test_hi08_out_of_range_pagination_returns_422(api: ApiClient) -> None:
     for query in ("?size=0", "?size=101", "?page=-1"):
         assert api.get(api.analyses_url(query)).status_code == 422, query
