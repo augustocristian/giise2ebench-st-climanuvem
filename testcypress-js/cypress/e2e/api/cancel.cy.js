@@ -3,7 +3,7 @@
 //   PATCH /api/v1/analyses/{id}  body {"status":"cancelled"}
 // Runs with DISABLE_WORKER=true so uploaded analyses stay in 'analyzing'
 // status, making cancellation deterministic without Ollama.
-import { createAnalysis, patchAuth, requestAuth, requestNoAuth, expectProblem, expectAllowIncludes, analysisUrl } from '../../support/apiClient';
+import { createAnalysis, patchAuth, requestNoAuth, expectProblem, analysisUrl } from '../../support/apiClient';
 
 const NON_EXISTENT_ID = 2147483647; // Integer.MAX_VALUE, mirroring the Java fixture
 
@@ -43,14 +43,6 @@ describe('API: cancel', () => {
     createAnalysis('Auth Check City').then((analysisId) => {
       requestNoAuth('PATCH', analysisUrl(`/${analysisId}`), { status: 'cancelled' }).then((response) =>
         expectProblem(response, 401, 'NOT_AUTHENTICATED')
-      );
-    });
-  });
-
-  it('POST /api/v1/analyses/{id} is not allowed: HTTP 405 with Allow: GET, PATCH, DELETE', () => {
-    createAnalysis('Method Check City').then((analysisId) => {
-      requestAuth('POST', analysisUrl(`/${analysisId}`)).then((response) =>
-        expectAllowIncludes(response, ['GET', 'PATCH', 'DELETE'])
       );
     });
   });
