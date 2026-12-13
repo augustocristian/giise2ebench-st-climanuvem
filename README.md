@@ -74,6 +74,16 @@ To run the Expo dev server outside Docker, set `EXPO_PUBLIC_FIREBASE_AUTH_EMULAT
 
 [`testselenium-java/`](testselenium-java/) and [`testcypress-js/`](testcypress-js/) run against the same stack (base + dev override + a test override) with the emulator; see their READMEs.
 
+## Contributing
+
+See the general contribution policies and guidelines for *giis-uniovi* at
+[CONTRIBUTING.md](https://github.com/giis-uniovi/.github/blob/main/profile/CONTRIBUTING.md).
+
+## Contact
+
+[Cristian Augusto](https://www.augustocristian.es) - [augustocristian@uniovi.es](mailto:augustocristian@uniovi.es) -
+[Software Engineering Research Group (GIIS) - University of Oviedo, ES](https://giis.uniovi.es)
+
 ## Cite us
 
 ### E2E benchmark
