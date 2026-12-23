@@ -34,7 +34,7 @@ export function loginAsProfileUser() {
  */
 export function deleteFirebaseAccountIfConfigured(email, password) {
   return cy.task('deleteFirebaseAccount', {
-    apiKey: Cypress.env('FIREBASE_WEB_API_KEY'),
+    apiKey: Cypress.expose('FIREBASE_WEB_API_KEY'),
     email,
     password,
   });

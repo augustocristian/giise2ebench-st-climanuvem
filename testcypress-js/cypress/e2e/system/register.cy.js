@@ -18,7 +18,7 @@ function openRegisterPage() {
 }
 
 function uniqueRegisterEmail() {
-  return `climanuvem.test+${Date.now()}@${Cypress.env('REGISTER_EMAIL_DOMAIN')}`;
+  return `climanuvem.test+${Date.now()}@${Cypress.expose('REGISTER_EMAIL_DOMAIN')}`;
 }
 
 function assertRegistrationRejected(username, email, password, confirmPassword) {
@@ -65,7 +65,7 @@ describe('Register system', () => {
   });
 
   it('3b - Passwords without an uppercase letter or a number are rejected', function () {
-    if (!Cypress.env('PASSWORD_POLICY_ENFORCED')) {
+    if (!Cypress.expose('PASSWORD_POLICY_ENFORCED')) {
       // The Firebase Auth emulator does not enforce password policies; set PASSWORD_POLICY_ENFORCED=true against a real project.
       this.skip();
     }

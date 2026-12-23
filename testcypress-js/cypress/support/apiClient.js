@@ -6,11 +6,11 @@
 // application/x-www-form-urlencoded bodies.
 
 function sutUrl() {
-  return Cypress.env('SUT_URL');
+  return Cypress.expose('SUT_URL');
 }
 
 function testToken() {
-  return Cypress.env('TEST_TOKEN');
+  return Cypress.expose('TEST_TOKEN');
 }
 
 function authHeaders() {
@@ -166,7 +166,7 @@ export function containsByField(array, field, expected) {
  * image-analysis suite; mirrors BaseApiClass#waitForAnalysisTerminalStatus.
  */
 export function waitForAnalysisTerminalStatus(analysisId, { timeoutMs, pollMs = 5000 } = {}) {
-  const deadline = Date.now() + (timeoutMs ?? Number(Cypress.env('ANALYSIS_TIMEOUT_MS')));
+  const deadline = Date.now() + (timeoutMs ?? Number(Cypress.expose('ANALYSIS_TIMEOUT_MS')));
 
   const poll = () =>
     findAnalysisInHistory(analysisId).then((entry) => {

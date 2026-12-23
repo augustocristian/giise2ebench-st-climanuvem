@@ -30,7 +30,14 @@ module.exports = defineConfig({
     setupNodeEvents(on, config) {
       config.baseUrl = config.env.FRONTEND_URL;
 
-      config.env.testAccounts = loadAccounts(config.env.ACCOUNTS_FILE);
+      // Cypress 16 removed Cypress.env(): specs read these settings with
+      // Cypress.expose(). Copying env here keeps CYPRESS_*, cypress.env.json and
+      // --env overrides working, and --expose still takes precedence.
+      config.expose = {
+        ...config.env,
+        ...config.expose,
+        testAccounts: loadAccounts(config.env.ACCOUNTS_FILE),
+      };
 
       on('task', {
         uploadImage: analysisApi.uploadImage,

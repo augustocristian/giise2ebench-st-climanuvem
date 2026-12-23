@@ -9,7 +9,7 @@
 // Assumptions.assumeTrue(...) opt-in gate.
 import { uploadImage, uploadWithoutFile, deleteAllUserData, waitForAnalysisTerminalStatus } from '../../support/apiClient';
 
-const REAL_OLLAMA_TESTS = String(Cypress.env('REAL_OLLAMA_TESTS')) === 'true';
+const REAL_OLLAMA_TESTS = String(Cypress.expose('REAL_OLLAMA_TESTS')) === 'true';
 const maybeDescribe = REAL_OLLAMA_TESTS ? describe : describe.skip;
 
 function hasNormalizedBox(cloudDetails) {
