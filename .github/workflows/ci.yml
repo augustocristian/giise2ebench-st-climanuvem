@@ -1,0 +1,757 @@
+# CI/CD pipeline. Every GIISE2EBench demonstrator has the same stages:
+#   1 lint of the four suites, plus the tests and static analysis of the SUT
+#   2 build the SUT images once (./deploy.sh build)
+#   3 E2E suites in parallel, each one on its own runner with its own SUT instance (./deploy.sh up --no-build)
+#   4 publish (main and tags)
+# Documentation: https://github.com/augustocristian/giise2ebench#continuous-integration
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  JAVA_VERSION: '17'
+  NODE_VERSION: '22'
+  PYTHON_VERSION: '3.12'
+  DOTNET_VERSION: '10.0.x'
+
+jobs:
+  # ── Common: lint of the suites ──────────────────────────────────────────────
+  lint-cypress:
+    name: "Lint: Cypress"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: testcypress-js
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: testcypress-js/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run lint
+
+      - run: npm run format:check --if-present
+
+  lint-playwright-csharp:
+    name: "Lint: Playwright C#"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: testplaywright-csharp
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - run: dotnet restore
+
+      - run: dotnet build --no-restore --configuration Release
+
+      - run: dotnet format --verify-no-changes --no-restore
+
+  lint-puppeteer-python:
+    name: "Lint: Puppeteer Python"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: testpuppeteer-python
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: testpuppeteer-python/pyproject.toml
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - run: pip install . flake8
+
+      - run: python -m flake8
+
+      - name: Check the Puppeteer bridge syntax
+        run: node --check bridge/server.mjs
+
+  # ── Specific to this SUT: tests and static analysis ─────────────────────────
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      backend: ${{ steps.flags.outputs.backend }}
+      frontend: ${{ steps.flags.outputs.frontend }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Detect changed paths
+        id: filter
+        uses: dorny/paths-filter@f3360c560367c9daf72b88c0e6164162034c5721
+        with:
+          filters: |
+            backend:
+              - 'sut/backend/**'
+            frontend:
+              - 'sut/frontend/**'
+
+      - name: Set execution flags
+        id: flags
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+            echo "frontend=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "backend=${{ steps.filter.outputs.backend }}" >> "$GITHUB_OUTPUT"
+            echo "frontend=${{ steps.filter.outputs.frontend }}" >> "$GITHUB_OUTPUT"
+          fi
+
+  backend-tests:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: sut/backend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install Poetry
+        uses: snok/install-poetry@a783c322200f0519c7926aa6faa857c4e23e9263 # v1
+        with:
+          version: "2.4.0"
+          virtualenvs-in-project: true
+
+      - name: Install dependencies
+        run: poetry install --no-interaction --with test
+
+      - name: Run pytest
+        run: poetry run pytest
+
+      - name: Archive logs
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-test-logs
+          path: sut/backend/logs/*
+
+  frontend-tests:
+    name: Frontend lint and tests
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: sut/frontend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: sut/frontend/package-lock.json
+
+      - name: Restore Firebase Android config when available
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > google-services.json
+          else
+            echo "GOOGLE_SERVICES_JSON_BASE64 is not set; continuing without google-services.json for lint/tests."
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run lint
+        run: npm run lint
+
+      - name: Run tests
+        run: npm test
+
+  sonarcloud:
+    name: SonarCloud analysis
+    runs-on: ubuntu-latest
+    needs:
+      - changes
+      - backend-tests
+      - frontend-tests
+    if: |
+      !cancelled() && !contains(needs.*.result, 'failure') &&
+      github.actor != 'dependabot[bot]' &&
+      (github.event_name == 'workflow_dispatch' ||
+      needs.changes.outputs.backend == 'true' ||
+      needs.changes.outputs.frontend == 'true')
+    permissions:
+      contents: read
+    # Exposed at job level so steps can test whether the secret is configured.
+    # Dependabot PRs and unconfigured forks get an empty value; the scan could
+    # only fail with "Not authorized", so it is skipped with a warning instead.
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install Poetry
+        uses: snok/install-poetry@a783c322200f0519c7926aa6faa857c4e23e9263 # v1
+        with:
+          version: "2.4.0"
+          virtualenvs-in-project: true
+
+      - name: Install backend dependencies
+        run: poetry install --no-interaction --with test
+        working-directory: sut/backend
+
+      - name: Run backend coverage
+        run: poetry run pytest
+        working-directory: sut/backend
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: sut/frontend/package-lock.json
+
+      - name: Restore Firebase Android config when available
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > sut/frontend/google-services.json
+          else
+            echo "GOOGLE_SERVICES_JSON_BASE64 is not set; continuing without google-services.json for SonarCloud tests."
+          fi
+
+      - name: Install frontend dependencies
+        run: npm ci
+        working-directory: sut/frontend
+
+      - name: Run frontend coverage
+        run: npm run test:coverage
+        working-directory: sut/frontend
+
+      - name: Run SonarCloud analysis
+        if: ${{ env.SONAR_TOKEN != '' }}
+        uses: SonarSource/sonarqube-scan-action@v9
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          projectBaseDir: sut
+
+      - name: Report missing Sonar token
+        if: ${{ env.SONAR_TOKEN == '' }}
+        run: echo "::warning title=SonarCloud::SONAR_TOKEN is not configured - static analysis was skipped."
+
+  # ── Common: build and E2E suites ────────────────────────────────────────────
+  build-sut:
+    name: Build the SUT images
+    runs-on: ubuntu-latest
+    needs: [lint-cypress, lint-playwright-csharp, lint-puppeteer-python, backend-tests, frontend-tests, sonarcloud]
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build
+        run: ./deploy.sh build
+
+      - name: Save
+        shell: bash   # -o pipefail: a failed `docker save` must fail the job
+        run: docker save $(./deploy.sh images) | gzip -1 > "$RUNNER_TEMP/sut-images.tar.gz"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sut-images
+          path: ${{ runner.temp }}/sut-images.tar.gz
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+
+  e2e-selenium-java:
+    name: "E2E: Selenium + Java"
+    runs-on: ubuntu-latest
+    needs: [build-sut]
+    if: ${{ !cancelled() && needs.build-sut.result == 'success' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Start the SUT
+        uses: ./.github/actions/start-sut
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+          cache-dependency-path: testselenium-java/pom.xml
+
+      - name: Run the tests
+        working-directory: testselenium-java
+        run: mvn -B test -DCI=true -DtestFailureIgnore=false
+
+      - name: Test summary
+        if: always()
+        run: python3 .github/scripts/test_summary.py --title "Selenium + Java" --format junit 'testselenium-java/target/**/TEST-*.xml'
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-selenium-java-reports
+          path: |
+            testselenium-java/target/
+          if-no-files-found: ignore
+
+      - name: SUT logs
+        if: failure()
+        run: ./deploy.sh logs > "$RUNNER_TEMP/sut-logs.txt" 2>&1 || true
+
+      - name: Upload SUT logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-selenium-java-sut-logs
+          path: ${{ runner.temp }}/sut-logs.txt
+          if-no-files-found: ignore
+
+      - name: Tear down the SUT
+        if: always()
+        run: ./deploy.sh down || true
+
+  e2e-cypress-javascript:
+    name: "E2E: Cypress + JavaScript"
+    runs-on: ubuntu-latest
+    needs: [build-sut]
+    if: ${{ !cancelled() && needs.build-sut.result == 'success' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Start the SUT
+        uses: ./.github/actions/start-sut
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: testcypress-js/package-lock.json
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/Cypress
+          key: cypress-${{ runner.os }}-${{ hashFiles('testcypress-js/package-lock.json') }}
+
+      # npm >= 11 may skip the Cypress postinstall: download and verify the binary explicitly.
+      - name: Install
+        working-directory: testcypress-js
+        run: npm ci && npx cypress install && npx cypress verify
+
+      - name: Run the tests
+        working-directory: testcypress-js
+        run: npx cypress run --browser chrome --reporter junit --reporter-options "mochaFile=results/results-[hash].xml"
+
+      - name: Test summary
+        if: always()
+        run: python3 .github/scripts/test_summary.py --title "Cypress + JavaScript" --format junit 'testcypress-js/results/*.xml'
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-cypress-javascript-reports
+          path: |
+            testcypress-js/cypress/screenshots/
+            testcypress-js/results/
+          if-no-files-found: ignore
+
+      - name: SUT logs
+        if: failure()
+        run: ./deploy.sh logs > "$RUNNER_TEMP/sut-logs.txt" 2>&1 || true
+
+      - name: Upload SUT logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-cypress-javascript-sut-logs
+          path: ${{ runner.temp }}/sut-logs.txt
+          if-no-files-found: ignore
+
+      - name: Tear down the SUT
+        if: always()
+        run: ./deploy.sh down || true
+
+  e2e-playwright-csharp:
+    name: "E2E: Playwright + C#"
+    runs-on: ubuntu-latest
+    needs: [build-sut]
+    if: ${{ !cancelled() && needs.build-sut.result == 'success' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Start the SUT
+        uses: ./.github/actions/start-sut
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Build
+        working-directory: testplaywright-csharp
+        run: dotnet build --configuration Release
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('testplaywright-csharp/*.csproj') }}
+
+      - name: Install the browser
+        working-directory: testplaywright-csharp
+        run: pwsh bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+
+      - name: Run the tests
+        working-directory: testplaywright-csharp
+        run: >
+          dotnet test --no-build --configuration Release
+          --logger "trx;LogFileName=results.trx" --results-directory TestResults
+
+      - name: Test summary
+        if: always()
+        run: python3 .github/scripts/test_summary.py --title "Playwright + C#" --format trx 'testplaywright-csharp/TestResults/*.trx'
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-playwright-csharp-reports
+          path: |
+            testplaywright-csharp/TestResults/
+          if-no-files-found: ignore
+
+      - name: SUT logs
+        if: failure()
+        run: ./deploy.sh logs > "$RUNNER_TEMP/sut-logs.txt" 2>&1 || true
+
+      - name: Upload SUT logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-playwright-csharp-sut-logs
+          path: ${{ runner.temp }}/sut-logs.txt
+          if-no-files-found: ignore
+
+      - name: Tear down the SUT
+        if: always()
+        run: ./deploy.sh down || true
+
+  e2e-puppeteer-python:
+    name: "E2E: Puppeteer + Python"
+    runs-on: ubuntu-latest
+    needs: [build-sut]
+    if: ${{ !cancelled() && needs.build-sut.result == 'success' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Start the SUT
+        uses: ./.github/actions/start-sut
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: testpuppeteer-python/pyproject.toml
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: testpuppeteer-python/bridge/package-lock.json
+
+      # Puppeteer drives the Chrome preinstalled on the runner: no browser download.
+      - name: Install
+        working-directory: testpuppeteer-python
+        run: |
+          pip install .
+          cd bridge && PUPPETEER_SKIP_DOWNLOAD=true npm ci
+
+      - name: Run the tests
+        working-directory: testpuppeteer-python
+        run: python -m pytest tests --junitxml=results/puppeteer.xml
+
+      - name: Test summary
+        if: always()
+        run: python3 .github/scripts/test_summary.py --title "Puppeteer + Python" --format junit 'testpuppeteer-python/results/*.xml'
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-puppeteer-python-reports
+          path: |
+            testpuppeteer-python/results/
+            testpuppeteer-python/logs/
+          if-no-files-found: ignore
+
+      - name: SUT logs
+        if: failure()
+        run: ./deploy.sh logs > "$RUNNER_TEMP/sut-logs.txt" 2>&1 || true
+
+      - name: Upload SUT logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-puppeteer-python-sut-logs
+          path: ${{ runner.temp }}/sut-logs.txt
+          if-no-files-found: ignore
+
+      - name: Tear down the SUT
+        if: always()
+        run: ./deploy.sh down || true
+
+  # ── Specific to this SUT: delivery ──────────────────────────────────────────
+  android-release-apk:
+    name: Build signed Android APK and release
+    runs-on: ubuntu-latest
+    needs:
+      - changes
+      - sonarcloud
+    if: |
+      !cancelled() && needs.sonarcloud.result != 'failure' &&
+      ((github.event_name == 'push' &&
+        github.ref == 'refs/heads/main' &&
+        needs.changes.outputs.frontend == 'true') ||
+       (github.event_name == 'workflow_dispatch' &&
+        inputs.build_android == true))
+    permissions:
+      contents: write
+    env:
+      EXPO_PUBLIC_BACKEND_URL: ${{ secrets.EXPO_PUBLIC_BACKEND_URL }}
+      EXPO_PUBLIC_FIREBASE_API_KEY: ${{ secrets.EXPO_PUBLIC_FIREBASE_API_KEY }}
+      EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ secrets.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN }}
+      EXPO_PUBLIC_FIREBASE_PROJECT_ID: ${{ secrets.EXPO_PUBLIC_FIREBASE_PROJECT_ID }}
+      EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ secrets.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET }}
+      EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
+      EXPO_PUBLIC_FIREBASE_APP_ID: ${{ secrets.EXPO_PUBLIC_FIREBASE_APP_ID }}
+      EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID: ${{ secrets.EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID }}
+    defaults:
+      run:
+        working-directory: sut/frontend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: sut/frontend/package-lock.json
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Validate release secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          missing=0
+          for secret_name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD GOOGLE_SERVICES_JSON_BASE64 EXPO_PUBLIC_BACKEND_URL EXPO_PUBLIC_FIREBASE_API_KEY EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN EXPO_PUBLIC_FIREBASE_PROJECT_ID EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID EXPO_PUBLIC_FIREBASE_APP_ID EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID; do
+            if [ -z "${!secret_name}" ]; then
+              echo "::error::$secret_name is required to build the signed Android release APK."
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      - name: Restore private Android files
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          mkdir -p android/app
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/release.keystore
+          echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > google-services.json
+          cp google-services.json android/app/google-services.json
+
+      - name: Configure release signing
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          mkdir -p "$HOME/.gradle"
+          {
+            echo "MYAPP_UPLOAD_STORE_FILE=release.keystore"
+            echo "MYAPP_UPLOAD_STORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
+            echo "MYAPP_UPLOAD_KEY_ALIAS=$ANDROID_KEY_ALIAS"
+            echo "MYAPP_UPLOAD_KEY_PASSWORD=$ANDROID_KEY_PASSWORD"
+          } >> "$HOME/.gradle/gradle.properties"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x android/gradlew
+
+      - name: Build release APK
+        run: ./gradlew assembleRelease
+        working-directory: sut/frontend/android
+
+      - name: Rename APK
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/climanuvem-${{ github.run_number }}.apk"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: climanuvem-release-apk
+          path: sut/frontend/dist/*.apk
+          if-no-files-found: error
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5
+        with:
+          tag_name: frontend-v1.0.0-${{ github.run_number }}
+          name: ClimaNuvem Frontend v1.0.0 build ${{ github.run_number }}
+          body: |
+            APK Android firmado generado automaticamente tras cambios en frontend.
+
+            Commit: ${{ github.sha }}
+          files: sut/frontend/dist/*.apk
+
+  deploy-docs:
+    name: Generate & Publish Sphinx Docs
+    runs-on: ubuntu-latest
+    if: |
+      github.event_name == 'push' &&
+      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install Poetry
+        uses: snok/install-poetry@a783c322200f0519c7926aa6faa857c4e23e9263 # v1
+        with:
+          version: "2.4.0"
+          virtualenvs-in-project: true
+
+      - name: Install backend dependencies
+        run: poetry install --no-interaction --with docs
+        working-directory: sut/backend
+
+      - name: Build documentation
+        run: backend/.venv/bin/sphinx-build -b html docs docs/_build/html
+        working-directory: sut
+
+      - name: Upload pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: sut/docs/_build/html
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+
+  publish-images:
+    name: Publish Docker images
+    runs-on: ubuntu-latest
+    needs:
+      - e2e-selenium-java
+      - e2e-cypress-javascript
+      - e2e-playwright-csharp
+      - e2e-puppeteer-python
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'skipped') && (github.ref == 'refs/heads/main' || github.ref_type == 'tag') }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: sut-images
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tag and push
+        run: |
+          docker load -i sut-images.tar.gz
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}"
+          for service in backend frontend firebase-emulator; do
+            for tag in "${GITHUB_SHA::7}" latest ${{ github.ref_type == 'tag' && github.ref_name || '' }}; do
+              docker tag "climanuvem-$service:test" "$repo/$service:$tag"
+            done
+            docker push --all-tags "$repo/$service"
+          done

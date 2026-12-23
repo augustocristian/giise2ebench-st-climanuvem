@@ -16,9 +16,9 @@ Context for Claude Code (and other agentic tools) working in this repo.
 │   ├── sonar-project.properties
 │   └── README.md              # authoritative upstream docs for the SUT
 ├── .github/
-│   ├── workflows/ci-cd.yml  # this wrapper repo's own CI/CD — sut/ has none
+│   ├── workflows/ci.yml     # this wrapper repo's own CI/CD — sut/ has none
 │   └── dependabot.yml       # dependency updates for sut/, the e2e test suites + this repo's Actions
-└── deploy.sh / deploy.ps1   # convenience wrapper to run the SUT locally
+└── deploy.sh / deploy.ps1   # deployment script of the SUT (test stack)
 ```
 
 **Treat `sut/` as vendored** — don't restructure it; keep any fix minimal and aligned with its existing layered conventions (see `sut/README.md`, authoritative for the SUT). Everything at the repo root is bench-repo tooling, free to evolve.
@@ -66,17 +66,14 @@ Authoritative instructions: [`sut/README.md`](sut/README.md#local-deployment). S
 - **Backend**: `sut/backend/.env` (`POSTGRES_*`, `OLLAMA_MODEL` for Compose; or `DATABASE_URL`, `FIREBASE_KEY_PATH`, `OLLAMA_URL`, `OLLAMA_MODEL`, `CORS_ALLOW_ORIGINS`, `LOG_LEVEL`, `TEST_MODE`, `DISABLE_WORKER` for manual) + `sut/backend/secrets/firebase_key.json` (never commit).
 - **Frontend**: `sut/frontend/.env` (`EXPO_PUBLIC_BACKEND_URL`, `EXPO_PUBLIC_TEST_MODE`, `EXPO_PUBLIC_DEFAULT_LANGUAGE`, `EXPO_PUBLIC_FIREBASE_*`) + `sut/frontend/google-services.json` (never commit).
 
-Root convenience scripts (`deploy.sh` / `deploy.ps1`) just wrap the documented Docker Compose / npm commands:
+All GIISE2EBench demonstrators share one deployment script, `deploy.sh` / `deploy.ps1`, at the repository root:
+`[up|down|logs|build|images|fetch] [--no-build]` (PowerShell: `-NoBuild`). `up` (default) deploys the same stack CI uses
+and waits until it answers. Only the "SUT configuration" block of the script differs between demonstrators; keep the rest
+identical. Deployment details are documented in the umbrella repository
+(<https://github.com/augustocristian/giise2ebench#deployment-of-the-suts>).
 
-```bash
-./deploy.sh backend        # docker compose up --build (Postgres + Ollama + FastAPI)
-./deploy.sh frontend       # npm install && npm start (Expo dev server)
-./deploy.sh all            # backend detached, then frontend foreground
-./deploy.sh down [--volumes]
-```
-PowerShell: same subcommands via `./deploy.ps1`, `-Volumes` flag.
-
-Fails fast if `sut/backend/.env` is missing; warns (non-fatal) if the Firebase key or frontend `.env` are missing.
+`up` also creates the test accounts in the Firebase emulator and writes each suite's `accounts.local.csv`.
+`WITH_OLLAMA=true` adds the real image-analysis worker.
 
 ## Tests And Quality
 
@@ -89,23 +86,15 @@ SonarCloud reads `sut/backend/coverage.xml` + `sut/frontend/coverage/lcov.info` 
 
 ## CI/CD
 
-[`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml), adapted from upstream but pointed at `sut/backend`/`sut/frontend`. Triggers: `pull_request` (any branch with a PR), `push` only to `main`/tags (so a PR isn't run twice), `workflow_dispatch` (`build_android` input). Jobs:
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) has the stages shared by every demonstrator: lint of the four
+suites, `./deploy.sh build`, and the four E2E suites in parallel, each on its own runner with its own SUT started by
+`.github/actions/start-sut`. Specific to ClimaNuvem: `changes`, `backend-tests`, `frontend-tests` and `sonarcloud`
+before the build; `android-release-apk`, `deploy-docs` and `publish-images` for delivery. Triggers: `push` to `main` and
+`v*` tags, `pull_request` to `main`, `workflow_dispatch`.
 
-Pipeline order: unit/integration tests → SonarCloud (the gate) → Docker images → system tests (all frameworks) → publish images; the signed APK is also gated by SonarCloud only. Later stages use `if: !cancelled() && !contains(needs.*.result, 'failure')` so skipped upstream jobs (no `sut/` changes, Dependabot) don't block them.
-
-1. **`changes`** — `dorny/paths-filter` on `sut/backend/**`/`sut/frontend/**`; `workflow_dispatch` treats both as changed.
-2. **`backend-tests`** — Python 3.12, Poetry, `poetry run pytest`, archives `sut/backend/logs/*`.
-3. **`frontend-tests`** — Node 22, restores `google-services.json` if present, `npm ci`, `npm run lint`, `npm test`.
-4. **`sonarcloud`** — needs 2+3. Regenerates coverage, runs `SonarSource/sonarqube-scan-action` (`projectBaseDir: sut`), skipped for `dependabot[bot]`; scan step skipped with a `::warning` when `SONAR_TOKEN` is empty.
-5. **`docker-images`** — gated only by `sonarcloud` (4). Matrix builds `sut/backend`, `sut/frontend` (test-mode build args) and `sut/firebase-emulator` with Buildx + GHA cache; uploads `docker save` tarballs (`image-*`).
-6. **`e2e-selenium-java`** — needs 5. Loads the tarballs, starts the layered stack via `testselenium-java/scripts/sut-compose.sh up --no-build` (prod `sut/backend/docker-compose.yml` + `docker-compose.dev.override.yml` + `testselenium-java/docker-compose.test.override.yml`), seeds Firebase-emulator accounts (`seed-firebase-emulator.sh`), `mvn test -DCI=true -DtestFailureIgnore=false`, archives surefire reports. No Firebase secrets needed.
-7. **`e2e-cypress-javascript`** — needs 5. Same layered stack as step 6; seeds emulator accounts into `testcypress-js/cypress/fixtures/accounts.local.csv`, `npm ci` + `npx cypress install`, `npm run lint`, `npm test` (API + system specs), uploads screenshots/videos.
-7b. **`e2e-playwright-csharp`, `e2e-puppeteer-python`** — needs 5; **placeholders** (checkout + TODO echo); their suites live on separate branches.
-8. **`publish-images`** — needs 6+7, only on push to `main`/tags. Loads the tarballs and pushes `ghcr.io/<repo>/{backend,frontend,firebase-emulator}:<ref>` and `:<sha>`.
-9. **`deploy-docs`** — only on push to `main`/tag. Sphinx → GitHub Pages.
-10. **`android-release-apk`** — gated only by `sonarcloud` (plus `changes`, used just as a path filter); on `frontend/` change to `main`, or manual dispatch with `build_android=true`. Signed APK as artifact + GitHub Release.
-
-Secrets: `SONAR_TOKEN`; `GOOGLE_SERVICES_JSON_BASE64` (optional for frontend-tests/sonarcloud, required for android-release-apk); `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`; `EXPO_PUBLIC_*` (all only for android-release-apk). Same names/purposes as upstream — see [`sut/README.md`](sut/README.md#cicd).
+Secrets: `SONAR_TOKEN`; `GOOGLE_SERVICES_JSON_BASE64` (optional for frontend-tests/sonarcloud, required for
+android-release-apk); `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
+`ANDROID_KEY_PASSWORD`; `EXPO_PUBLIC_*` (all only for android-release-apk).
 
 ## Dependabot
 
@@ -143,7 +132,7 @@ When bumping by hand, respect the same lockstep sets (e.g. don't bump one `expo-
 | `pip` (`/testpuppeteer-python`) | `e2e`, `puppeteer`, `python` |
 | `npm` (`/testpuppeteer-python/bridge`) | `e2e`, `puppeteer`, `javascript` |
 
-`rebase-strategy: "disabled"` everywhere — stops auto-rebase from re-triggering CI (incl. `sonarcloud`) on every `main` push while a PR waits for review. `ci-cd.yml`'s `sonarcloud` job also guards `if: github.actor != 'dependabot[bot]'`, so individual Dependabot PRs skip it entirely — but that guard is keyed on the triggering actor, so a manually-combined "Combined dependency updates" branch (pushed by a human) still runs it.
+`rebase-strategy: "disabled"` everywhere — stops auto-rebase from re-triggering CI (incl. `sonarcloud`) on every `main` push while a PR waits for review. `ci.yml`'s `sonarcloud` job also guards `if: github.actor != 'dependabot[bot]'`, so individual Dependabot PRs skip it entirely — but that guard is keyed on the triggering actor, so a manually-combined "Combined dependency updates" branch (pushed by a human) still runs it.
 
 **SonarCloud project**: `sut/sonar-project.properties` points at this repo's own project (`sonar.organization=augustocristian`, `sonar.projectKey=augustocristian_giise2ebench-st-climanuvem`), analysed by the CI job (`projectBaseDir: sut`) and not by SonarCloud's Automatic Analysis, which must stay disabled for the project (it conflicts with CI analysis and has no coverage). The scan needs the `SONAR_TOKEN` repository secret; without it the step is skipped with a `::warning`. Only the SUT is analysed, not the E2E test suites.
 

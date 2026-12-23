@@ -331,7 +331,7 @@ updates:
   # --- GitHub Actions workflows (always read from .github/workflows at the repo root,
   #     regardless of where the code they build lives) ---
   # Intentionally ungrouped: unlike the pip/npm ecosystems above, no two actions in
-  # ci-cd.yml have a version constraint on each other, so there's no "sibling" risk in
+  # ci.yml have a version constraint on each other, so there's no "sibling" risk in
   # letting each one (actions/checkout, actions/setup-python, dorny/paths-filter, etc.)
   # update and get reviewed independently.
   - package-ecosystem: "github-actions"

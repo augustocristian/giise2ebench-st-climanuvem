@@ -1,5 +1,5 @@
 # giise2ebench-st-climanuvem root .gitignore
-# Covers bench-level rubbish plus IDE noise for Eclipse, VS Code, PyCharm, and IntelliJ IDEA.
+# Covers bench-level rubbish plus IDE noise for VS Code, PyCharm, and IntelliJ IDEA.
 # The sut/backend and sut/frontend sub-projects keep their own .gitignore files for
 # stack-specific artifacts (Python venvs, node_modules, Expo/Android build output, etc.).
 
@@ -14,12 +14,8 @@ out/
 .idea_modules/
 
 ######################
-# Eclipse
+# Build output and temporary files
 ######################
-.project
-.classpath
-.settings/
-.metadata/
 bin/
 tmp/
 *.tmp
@@ -27,33 +23,10 @@ tmp/
 *.swp
 *~.nib
 local.properties
-.loadpath
-.recommenders/
-.externalToolBuilders/
-*.launch
-.pydevproject
-.cproject
-.buildpath
-.target
-.tern-project
-.texlipse
-.springBeans
-.factorypath
-.apt_generated
-.apt_generated_test
-.cache-main
-.scala_dependencies
-.worksheet
 
 ######################
 # Visual Studio Code
 ######################
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
-!.vscode/*.code-snippets
 .history/
 *.vsix
 
@@ -108,3 +81,7 @@ yarn-error.log*
 ######################
 *.pid
 deploy.log
+
+# IDE settings
+.idea/
+.vscode/

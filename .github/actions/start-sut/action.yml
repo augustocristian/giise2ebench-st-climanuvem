@@ -1,0 +1,20 @@
+name: Start the SUT
+description: >-
+  Loads the images built once by the build-sut job (artifact "sut-images") and deploys the SUT from them with
+  ./deploy.sh, without rebuilding. Every job calling this action gets its own instance on its own runner.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/download-artifact@v8
+      with:
+        name: sut-images
+        path: ${{ runner.temp }}
+
+    - name: Load the images
+      shell: bash
+      run: docker load -i "$RUNNER_TEMP/sut-images.tar.gz"
+
+    - name: Deploy
+      shell: bash
+      run: ./deploy.sh up --no-build

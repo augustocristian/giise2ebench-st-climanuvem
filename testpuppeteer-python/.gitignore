@@ -1,7 +1,6 @@
 # testpuppeteer-python/.gitignore
-# Customized for: VS Code, Eclipse, IntelliJ IDEA, PyCharm, and Python/Poetry tooling.
+# Customized for: VS Code, IntelliJ IDEA, PyCharm, and Python/Poetry tooling.
 # Base generated from https://www.toptal.com/developers/gitignore/api/pycharm,python,visualstudiocode
-# with an Eclipse section added by hand (Eclipse has no first-party Python/PyDev template on toptal).
 
 ######################
 # JetBrains (IntelliJ IDEA / PyCharm)
@@ -65,12 +64,8 @@ atlassian-ide-plugin.xml
 .idea/caches/build_file_checksums.ser
 
 ######################
-# Eclipse (incl. PyDev)
+# Build output and temporary files
 ######################
-.project
-.classpath
-.settings/
-.metadata/
 bin/
 tmp/
 *.tmp
@@ -78,23 +73,6 @@ tmp/
 *.swp
 *~.nib
 local.properties
-.loadpath
-.recommenders/
-.externalToolBuilders/
-*.launch
-.pydevproject
-.cproject
-.buildpath
-.target
-.tern-project
-.texlipse
-.springBeans
-.factorypath
-.apt_generated
-.apt_generated_test
-.cache-main
-.scala_dependencies
-.worksheet
 
 ######################
 # Visual Studio Code

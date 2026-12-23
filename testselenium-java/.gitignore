@@ -7,7 +7,6 @@ TESTS-TestSuites.xml
 src/test/resources/accounts.local.csv
 
 .idea/
-org.sonarlint.eclipse.core.prefs
 
 # Cloned SUT — populated by deploy-local.sh / deploy-local.ps1
 .epi-climanuvem/*

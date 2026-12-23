@@ -1,4 +1,4 @@
-# Adds the real analysis worker on top of the system-test stack (WITH_OLLAMA=true in scripts/sut-compose.sh).
+# Adds the real analysis worker on top of the system-test stack (WITH_OLLAMA=true ./deploy.sh).
 services:
   ollama:
     deploy: !reset null

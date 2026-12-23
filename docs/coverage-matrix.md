@@ -1,9 +1,5 @@
 # Coverage matrix
 
-Test suites: ☕ Selenium (Java), 🎭 Playwright (C#), 🌲 Cypress (JavaScript), 🐍 Puppeteer (Python). Each emoji next to a test case opens that test in the corresponding suite.
-
-Which test case covers which requirement (the columns are RQ1.1, RQ1.2, RQ2 and RQ3.1-RQ3.4 of [`userrequirements_en.md`](userrequirements_en.md)). ● = the test case checks the requirement; each test case inherits the requirements of its test class. The ID is only a reference used in this matrix (it does not appear in the test code); the test is identified by its name, which is the one of the Selenium + Java suite, and the other suites implement the same test cases. The test cases of `TestProfileSystem` (PS) and `TestApiPing` (PN) check behaviour that has no requirement.
-
 Requirements: [**RQ1.1**](userrequirements_en.md?plain=1#L2) Log in with e-mail and password, [**RQ1.2**](userrequirements_en.md?plain=1#L3) Continue as guest, [**RQ2**](userrequirements_en.md?plain=1#L4) Register, [**RQ3.1**](userrequirements_en.md?plain=1#L10) Upload a photo (camera, gallery, explainability), [**RQ3.2**](userrequirements_en.md?plain=1#L14) Cancel an analysis, [**RQ3.3**](userrequirements_en.md?plain=1#L15) Results (clouds, forecast, warnings), [**RQ3.4**](userrequirements_en.md?plain=1#L34) History of analyses.
 
 | ID | Test name | [RQ1.1](userrequirements_en.md?plain=1#L2) | [RQ1.2](userrequirements_en.md?plain=1#L3) | [RQ2](userrequirements_en.md?plain=1#L4) | [RQ3.1](userrequirements_en.md?plain=1#L10) | [RQ3.2](userrequirements_en.md?plain=1#L14) | [RQ3.3](userrequirements_en.md?plain=1#L15) | [RQ3.4](userrequirements_en.md?plain=1#L34) |
@@ -68,5 +64,3 @@ Requirements: [**RQ1.1**](userrequirements_en.md?plain=1#L2) Log in with e-mail 
 | RG-03&nbsp;[☕](../testselenium-java/src/test/java/epigijon/climanuvem/e2e/functional/tests/e2e/TestRegisterSystem.java#L61)&nbsp;[🎭](../testplaywright-csharp/Tests/E2e/RegisterSystemTests.cs#L62)&nbsp;[🌲](../testcypress-js/cypress/e2e/system/register.cy.js#L54)&nbsp;[🐍](../testpuppeteer-python/tests/e2e/test_register_system.py#L67) | 3 - Password and confirmation validation errors are rejected |  |  | ● |  |  |  |  |
 | RG-04&nbsp;[☕](../testselenium-java/src/test/java/epigijon/climanuvem/e2e/functional/tests/e2e/TestRegisterSystem.java#L75)&nbsp;[🎭](../testplaywright-csharp/Tests/E2e/RegisterSystemTests.cs#L72)&nbsp;[🌲](../testcypress-js/cypress/e2e/system/register.cy.js#L63)&nbsp;[🐍](../testpuppeteer-python/tests/e2e/test_register_system.py#L80) | 2b - The username field caps its value at 20 characters |  |  | ● |  |  |  |  |
 | RG-05&nbsp;[☕](../testselenium-java/src/test/java/epigijon/climanuvem/e2e/functional/tests/e2e/TestRegisterSystem.java#L84)&nbsp;[🎭](../testplaywright-csharp/Tests/E2e/RegisterSystemTests.cs#L80)&nbsp;[🌲](../testcypress-js/cypress/e2e/system/register.cy.js#L67)&nbsp;[🐍](../testpuppeteer-python/tests/e2e/test_register_system.py#L90) | 3b - Passwords without an uppercase letter or a number are rejected |  |  | ● |  |  |  |  |
-
-Every requirement has at least one test.

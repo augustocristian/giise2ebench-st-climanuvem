@@ -1,5 +1,5 @@
 # Applied on top of sut/backend/docker-compose.yml + docker-compose.dev.override.yml for system tests.
-# Use scripts/sut-compose.sh, which stacks the three files.
+# ../deploy.sh stacks the three files.
 services:
   backend:
     image: ${BACKEND_IMAGE:-climanuvem-backend:test}
