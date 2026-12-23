@@ -26,6 +26,7 @@ env:
   NODE_VERSION: '22'
   PYTHON_VERSION: '3.12'
   DOTNET_VERSION: '10.0.x'
+  HEADLESS: 'true'   # the runners have no display
 
 jobs:
   # ── Common: lint of the suites ──────────────────────────────────────────────
@@ -335,7 +336,7 @@ jobs:
 
       - name: Run the tests
         working-directory: testselenium-java
-        run: mvn -B test -DCI=true -DtestFailureIgnore=false
+        run: mvn -B test -DtestFailureIgnore=false
 
       - name: Test summary
         if: always()

@@ -43,7 +43,7 @@ import java.util.stream.Stream;
  *       "Continue as guest" and returns a {@link HomePage}.</li>
  * </ul>
  * <p>
- * Set {@code -DCI=true} (or the {@code CI} env var) for headless Chrome in CI.
+ * Chrome is visible; {@code HEADLESS=true} (or {@code -Dheadless=true}) runs it headless.
  * Override browser and accounts-file values via {@code -D...} system
  * properties, matching environment variables, or {@code test.properties}.
  */
@@ -225,7 +225,6 @@ public class BaseLoggedClass {
     }
 
     private static boolean isHeadless() {
-        return "true".equalsIgnoreCase(System.getProperty("CI"))
-                || "true".equalsIgnoreCase(System.getenv("CI"));
+        return Boolean.parseBoolean(System.getProperty("headless", System.getenv("HEADLESS")));
     }
 }

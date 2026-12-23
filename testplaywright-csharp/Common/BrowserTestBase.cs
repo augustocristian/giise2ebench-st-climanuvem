@@ -11,8 +11,8 @@ namespace PlaywrightStClimanuvem.Common;
 /// <see cref="PageTest"/>: every test gets a fresh, isolated
 /// <see cref="PageTest.Page"/> backed by its own browser context.
 /// Hosts the single timeout configuration and the flows shared by several
-/// test classes (open Welcome, log in, open a profile). Set <c>CI=true</c>
-/// for headless Chromium (see <see cref="LaunchOptionsAsync"/>).
+/// test classes (open Welcome, log in, open a profile). Chromium is visible
+/// unless <c>HEADLESS=true</c> (see <see cref="LaunchOptionsAsync"/>).
 /// </summary>
 public abstract class BrowserTestBase : PageTest
 {
@@ -26,7 +26,7 @@ public abstract class BrowserTestBase : PageTest
     public override async Task<BrowserTypeLaunchOptions?> LaunchOptionsAsync()
     {
         var options = await base.LaunchOptionsAsync() ?? new BrowserTypeLaunchOptions();
-        options.Headless = TestSettings.Ci;
+        options.Headless = TestSettings.Headless;
         options.Args = ["--disable-blink-features=AutomationControlled"];
         return options;
     }

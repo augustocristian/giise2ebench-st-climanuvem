@@ -17,7 +17,7 @@ public static class TestSettings
     public static string RegisterEmailDomain => GetString("REGISTER_EMAIL_DOMAIN", "gmail.com");
     public static string FirebaseWebApiKey => GetString("FIREBASE_WEB_API_KEY", "");
     public static bool RealOllamaTests => GetBool("REAL_OLLAMA_TESTS", false);
-    public static bool Ci => GetBool("CI", false);
+    public static bool Headless => GetBool("HEADLESS", false);
 
     /// <summary>True when the Firebase project enforces the uppercase + number password policy (the Auth emulator does not).</summary>
     public static bool PasswordPolicyEnforced => GetBool("PASSWORD_POLICY_ENFORCED", false);

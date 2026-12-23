@@ -23,7 +23,7 @@ FIREBASE_WEB_API_KEY = os.environ.get("FIREBASE_WEB_API_KEY", "")
 REAL_OLLAMA_TESTS = _flag("REAL_OLLAMA_TESTS")
 PASSWORD_POLICY_ENFORCED = _flag("PASSWORD_POLICY_ENFORCED")
 
-# Browser: headless unless HEADED=1; the bridge uses the system Chrome unless PUPPETEER_EXECUTABLE_PATH is set.
-HEADED = _flag("HEADED")
+# Browser: visible unless HEADLESS=true; the bridge uses the system Chrome unless PUPPETEER_EXECUTABLE_PATH is set.
+HEADED = not _flag("HEADLESS")
 BROWSER_EXECUTABLE_PATH = os.environ.get("PUPPETEER_EXECUTABLE_PATH") or None
 BROWSER_ARGS = os.environ.get("BROWSER_ARGS", "").split()
