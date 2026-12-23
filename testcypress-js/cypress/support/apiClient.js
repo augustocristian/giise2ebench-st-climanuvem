@@ -177,6 +177,8 @@ export function waitForAnalysisTerminalStatus(analysisId, { timeoutMs, pollMs = 
       if (Date.now() >= deadline) {
         return entry;
       }
+      // Polling interval between two status requests, not a blind wait for the UI.
+      // eslint-disable-next-line cypress/no-unnecessary-waiting
       return cy.wait(pollMs).then(poll);
     });
 
