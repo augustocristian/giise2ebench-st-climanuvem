@@ -131,90 +131,142 @@ jobs:
             echo "frontend=${{ steps.filter.outputs.frontend }}" >> "$GITHUB_OUTPUT"
           fi
 
-  backend-tests:
-    name: Backend tests
+  # ── SUT: compile, unit and integration tests ────────────────────────────────
+  compile:
+    name: Compile the SUT
     runs-on: ubuntu-latest
-    needs: changes
-    if: needs.changes.outputs.backend == 'true'
+    needs: [lint-cypress, lint-playwright-csharp, lint-puppeteer-python]
     permissions:
       contents: read
-    defaults:
-      run:
-        working-directory: sut/backend
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
+      - uses: actions/checkout@v7
 
       - name: Install Poetry
-        uses: snok/install-poetry@a783c322200f0519c7926aa6faa857c4e23e9263 # v1
+        run: pipx install poetry
+
+      - uses: actions/setup-python@v7
         with:
-          version: "2.4.0"
-          virtualenvs-in-project: true
+          python-version: "3.12"
+          cache: poetry
+          cache-dependency-path: |
+            sut/backend/poetry.lock
 
-      - name: Install dependencies
-        run: poetry install --no-interaction --with test
+      - name: Backend
+        working-directory: sut/backend
+        run: |
+          poetry install --no-interaction --with test
+          poetry run python -m compileall -q app
 
-      - name: Run pytest
-        run: poetry run pytest
-
-      - name: Archive logs
-        uses: actions/upload-artifact@v7
+      - uses: actions/setup-node@v7
         with:
-          name: backend-test-logs
-          path: sut/backend/logs/*
-
-  frontend-tests:
-    name: Frontend lint and tests
-    runs-on: ubuntu-latest
-    needs: changes
-    if: needs.changes.outputs.frontend == 'true'
-    permissions:
-      contents: read
-    defaults:
-      run:
-        working-directory: sut/frontend
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Set up Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: "22"
+          node-version: ${{ env.NODE_VERSION }}
           cache: npm
           cache-dependency-path: sut/frontend/package-lock.json
 
       - name: Restore Firebase Android config when available
+        working-directory: sut/frontend
         env:
           GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
         run: |
           if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
             echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > google-services.json
           else
-            echo "GOOGLE_SERVICES_JSON_BASE64 is not set; continuing without google-services.json for lint/tests."
+            echo "GOOGLE_SERVICES_JSON_BASE64 is not set; continuing without google-services.json."
           fi
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Frontend (lint)
+        working-directory: sut/frontend
+        run: |
+          npm ci
+          npm run lint
 
-      - name: Run lint
-        run: npm run lint
+  unit-tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    needs: [compile]
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
 
-      - name: Run tests
-        run: npm test
+      - name: Install Poetry
+        run: pipx install poetry
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: poetry
+          cache-dependency-path: |
+            sut/backend/poetry.lock
+
+      - name: Backend
+        working-directory: sut/backend
+        run: |
+          poetry install --no-interaction --with test
+          poetry run pytest --ignore=tests/test_analysis_routes_integration.py --ignore=tests/test_main_routes.py
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: sut/frontend/package-lock.json
+
+      - name: Restore Firebase Android config when available
+        working-directory: sut/frontend
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > google-services.json
+          else
+            echo "GOOGLE_SERVICES_JSON_BASE64 is not set; continuing without google-services.json."
+          fi
+
+      - name: Frontend
+        working-directory: sut/frontend
+        run: |
+          npm ci
+          npm test
+
+  integration-tests:
+    name: Integration tests
+    runs-on: ubuntu-latest
+    needs: [unit-tests]
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Poetry
+        run: pipx install poetry
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: poetry
+          cache-dependency-path: |
+            sut/backend/poetry.lock
+
+      - name: Backend
+        working-directory: sut/backend
+        run: |
+          poetry install --no-interaction --with test
+          poetry run pytest tests/test_analysis_routes_integration.py tests/test_main_routes.py
+
+      - name: Upload backend-test-logs
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: backend-test-logs
+          path: sut/backend/logs/*
+
 
   sonarcloud:
     name: SonarCloud analysis
     runs-on: ubuntu-latest
     needs:
       - changes
-      - backend-tests
-      - frontend-tests
+      - integration-tests
     if: |
       !cancelled() && !contains(needs.*.result, 'failure') &&
       github.actor != 'dependabot[bot]' &&
@@ -294,7 +346,7 @@ jobs:
   build-sut:
     name: Build the SUT images
     runs-on: ubuntu-latest
-    needs: [lint-cypress, lint-playwright-csharp, lint-puppeteer-python, backend-tests, frontend-tests, sonarcloud]
+    needs: [lint-cypress, lint-playwright-csharp, lint-puppeteer-python, compile, unit-tests, integration-tests, sonarcloud]
     if: ${{ !cancelled() && !contains(needs.*.result, 'failure') }}
     timeout-minutes: 45
     steps:
